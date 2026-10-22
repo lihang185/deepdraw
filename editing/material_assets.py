@@ -1,4 +1,4 @@
-"""Native material operations for the education UI."""
+"""Native material operations for the base UI."""
 from pathlib import Path
 from engine import core
 class MaterialAssets:

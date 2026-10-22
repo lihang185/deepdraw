@@ -1,4 +1,4 @@
-"""Education model library: click to preview, double-click to place."""
+"""Base model library: click to preview, double-click to place."""
 import json
 from pathlib import Path
 

@@ -2,7 +2,7 @@
   "header": {
     "comment": "eric project file for project SuEditor",
     "copyright": "Copyright (C) 2026 , ",
-    "saved": "2026-10-07, 06:31:42"
+    "saved": "2026-10-22, 18:50:46"
   },
   "project": {
     "AUTHOR": "",
@@ -68,21 +68,12 @@
     "OTHERS": [
       "README.md",
       "AGENTS.md",
-      "requirements-education.txt",
-      "packaging/education.spec",
-      "scripts/build_sketchup.ps1",
-      "native/sketchup/CMakeLists.txt",
-      "native/sketchup/README.md",
-      "native/sketchup/skp_exporter/bindings.cpp",
-      "native/sketchup/skp_exporter/SkpExporter.cpp",
-      "native/sketchup/skp_exporter/SkpExporter.h",
-      "native/sketchup/suapi/bindings.cpp",
-      "native/sketchup/suapi/builders.cpp",
-      "native/sketchup/suapi/handles.h",
-      "native/sketchup/suapi/model.cpp",
-      "native/sketchup/suapi/model.h",
-      "native/sketchup/suapi_extra/bindings.cpp",
-      "native/sketchup/suapi_extra/sdk_layout.h"
+      "requirements_base.txt",
+      "packaging/base.spec",
+      "scripts/build_openskp.ps1",
+      "native/openskp/CMakeLists.txt",
+      "native/openskp/bindings.cpp",
+      "native/openskp/README.md"
     ],
     "OTHERTOOLSPARMS": {},
     "PACKAGERSPARMS": {},
@@ -165,7 +156,6 @@
       "engine/qt.py",
       "engine/scenes.py",
       "engine/serialization.py",
-      "engine/sketchup_export.py",
       "engine/tools/__init__.py",
       "engine/tools/drawing_support.py",
       "engine/tools/edit_tool_support.py",
@@ -211,10 +201,10 @@
       "engine/viewer/subtree_batches.py",
       "engine/viewer/view3d.py",
       "importers/__init__.py",
-      "importers/sketchup/convert.py",
-      "importers/sketchup/import_model.py",
-      "importers/sketchup/native.py",
-      "native/sketchup/tests/check_bindings.py",
+      "importers/openskp/__init__.py",
+      "importers/openskp/convert.py",
+      "importers/openskp/import_model.py",
+      "native/openskp/tests/check_import.py",
       "scripts/build_ui.py",
       "scripts/check_dim_v3.py",
       "scripts/check_fit_camera.py",
@@ -228,7 +218,8 @@
       "tests/check_migration.py",
       "tests/check_native_v2_curves_layers.py",
       "tests/check_scene_file_layers.py",
-      "tests/run_checks.py"
+      "tests/run_checks.py",
+      "assets/resources_rc.py"
     ],
     "SPELLEXCLUDES": "",
     "SPELLLANGUAGE": "en_US",
@@ -242,8 +233,45 @@
       "PackagesRoot": "",
       "RcSuffix": ""
     },
-    "VCS": "None",
-    "VCSOPTIONS": {},
+    "VCS": "Git",
+    "VCSOPTIONS": {
+      "add": [
+        ""
+      ],
+      "checkout": [
+        ""
+      ],
+      "commit": [
+        ""
+      ],
+      "diff": [
+        ""
+      ],
+      "export": [
+        ""
+      ],
+      "global": [
+        ""
+      ],
+      "history": [
+        ""
+      ],
+      "log": [
+        ""
+      ],
+      "remove": [
+        ""
+      ],
+      "status": [
+        ""
+      ],
+      "tag": [
+        ""
+      ],
+      "update": [
+        ""
+      ]
+    },
     "VCSOTHERDATA": {},
     "VERSION": "0.1"
   }

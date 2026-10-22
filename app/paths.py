@@ -5,4 +5,3 @@ ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) el
 DATA = ROOT / 'data'
 RUNTIME = ROOT / 'runtime'
 PLUGINS = ROOT / 'plugins'
-SKETCHUP = Path(__file__).resolve().parents[1] / 'importers' / 'sketchup'

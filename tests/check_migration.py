@@ -25,10 +25,10 @@ def run():
   w.save_model(path=str(out/'native_again.dim'))
   assert (out/'native_again.dim').read_bytes().startswith(b'DeepDrawNative\r\n')
   w.load_file(out/'roundtrip.dim')
-  print('EDUCATION_DAI_LOAD_SAVE_WARM_SKIP_NATIVE_OK',flush=True)
+  print('BASE_DAI_LOAD_SAVE_WARM_SKIP_NATIVE_OK',flush=True)
   if len(sys.argv)>1:
    with patch.object(LoadProgressDialog,'ask_initialize',lambda self:True):w.load_file(sys.argv[1])
-   print('EDUCATION_KOWLOON_WARM_OK',flush=True)
+   print('BASE_KOWLOON_WARM_OK',flush=True)
   w.fit_view()
   assert not w.model.HasError(), 'loaded model reports error'
   w.view.makeCurrent()
@@ -45,7 +45,7 @@ def run():
   w.view.repaint()
   dock.hide()
   assert w.view.render_stats is None and not dock.timer.isActive()
-  print('EDUCATION_DRAW_STATS_OK',flush=True)
+  print('BASE_DRAW_STATS_OK',flush=True)
   current=w.model
   bad=out/'bad.dim';bad.write_bytes(b'bad')
   try:w.load_file(bad)

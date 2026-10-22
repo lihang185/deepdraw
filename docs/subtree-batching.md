@@ -1,6 +1,6 @@
 # 大场景静态子树合批
 
-教育版 engine/viewer/subtree_batches.py 为展开超过 1024 节点的场景启用静态子树合批。
+基础版 engine/viewer/subtree_batches.py 为展开超过 1024 节点的场景启用静态子树合批。
 候选子树为 4–512 节点，展开图元计数不超过 30000。相同定义复用合批 VBO；透明、
 图片及动画分支保持独立绘制。超过上限的子树继续向下寻找小批次，不整场景展开复制。
 
@@ -32,7 +32,7 @@ C++ 负责视锥裁剪和可见待构建节点过滤；相机移动不重算模�
 已部署 Release|x64 的 engine/native/cp38/deepdraw_render.pyd，需重启客户端加载。
 规范源码位于 step3/engine/cpp/render，不依赖 AI/MCP 服务，未替换 editor2 引擎。
 step3 的 39,205 节点组件测试中，节点更新中位数由 124.89 ms 降至 3.89 ms；
-这是变换传播耗时，不是整体帧率。教育版 scripts/check_subtree_batches.py 已通过。
+这是变换传播耗时，不是整体帧率。基础版 scripts/check_subtree_batches.py 已通过。
 
 ## 打开组件复用显示树（2026-10-07）
 
@@ -43,4 +43,4 @@ step3 的 39,205 节点组件测试中，节点更新中位数由 124.89 ms 降�
 
 scene_statistics()['timings'] 提供枚举、建树、切换上下文、裁剪和几何构建的独立
 毫秒计时。两显示分区共享一棵原生树，累计计数不能相加；visible_indices 是世界树
-索引。教育版合批和世界坐标真实 GL 回归已通过。需重启客户端加载新渲染 DLL。
+索引。基础版合批和世界坐标真实 GL 回归已通过。需重启客户端加载新渲染 DLL。

@@ -1,4 +1,4 @@
-"""Education main window: model lifetime, actions and application UI composition."""
+"""Base main window: model lifetime, actions and application UI composition."""
 
 import sys
 import traceback
@@ -35,11 +35,11 @@ from editing.context import EditingContext
 from .ui.Ui_main_window import Ui_MainWindow
 LARGE_SCENE_BYTES = 30 * 1024 * 1024
 
-from .paths import ROOT, DATA, SKETCHUP
+from .paths import ROOT, DATA
 
 
 class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
-    """Own the native model and compose education panels and human tools."""
+    """Own the native model and compose base panels and human tools."""
 
     about_to_release = QtCore.Signal()
     model_changed = QtCore.Signal()
@@ -291,7 +291,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.ensure_idle()
         filename = path or (None if save_as else self.current_model_path)
         if not filename:
-            filename, selected = QtWidgets.QFileDialog.getSaveFileName(self, '保存教育版模型', self.current_model_path or str(ROOT/'data/未命名.dim'), 'DeepDraw 模型 (*.dim);;DeepDraw 大场景原生模型 (*.dim)')
+            filename, selected = QtWidgets.QFileDialog.getSaveFileName(self, '保存基础版模型', self.current_model_path or str(ROOT/'data/未命名.dim'), 'DeepDraw 模型 (*.dim);;DeepDraw 大场景原生模型 (*.dim)')
             if filename:native = '大场景' in selected
         if not filename:
             return
@@ -342,9 +342,9 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         process.errorOccurred.connect(lambda error: self.import_start_failed(error))
         if getattr(sys, 'frozen', False):
             # A packaged client dispatches the isolated converter via itself.
-            program, args = sys.executable, ['--convert-skp', str(SKETCHUP), filename, str(output)]
+            program, args = sys.executable, ['--convert-openskp', filename, str(output)]
         else:
-            program, args = sys.executable, [str(SKETCHUP/'convert.py'),str(SKETCHUP),filename,str(output)]
+            program, args = sys.executable, [str(ROOT/'editor.py'), '--convert-openskp', filename, str(output)]
         process.start(program, args)
         self.statusBar().showMessage('正在导入 SketchUp…')
 
@@ -607,7 +607,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def open_model(self):
         self.ensure_idle()
-        filename, _ = QtWidgets.QFileDialog.getOpenFileName(self, '打开教育版模型', self.current_model_path or str(DATA), 'DeepDraw 模型 (*.dim)')
+        filename, _ = QtWidgets.QFileDialog.getOpenFileName(self, '打开基础版模型', self.current_model_path or str(DATA), 'DeepDraw 模型 (*.dim)')
         if filename and self.confirm_replace():
             self.load_file(filename)
 
@@ -861,7 +861,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
     @QtCore.Slot()
     def on_actionAbout_triggered(self):
-        QtWidgets.QMessageBox.information(self, '关于', 'DeepDraw 教育版\n独立人工建模客户端\nDAI 模型格式')
+        QtWidgets.QMessageBox.information(self, '关于', 'DeepDraw 基础版\n独立人工建模客户端\nDAI 模型格式')
 
     @QtCore.Slot()
     def on_actionModel_Info_triggered(self):

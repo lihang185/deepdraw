@@ -1,6 +1,6 @@
 """Saved human views stored in the top component's persistent metadata.
 
-Layer IDs are session identities; the education DIM reader remaps them after loading.
+Layer IDs are session identities; the base DIM reader remaps them after loading.
 No native pointers are retained in a scene.
 """
 import json

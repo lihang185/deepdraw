@@ -5,3 +5,10 @@ runtime/
 build/
 dist/
 .eric6project/
+
+# Proprietary SDK removed; never include it in source or releases.
+native/sketchup/
+importers/sketchup/
+SketchUpAPI.dll
+SketchUpAPI.lib
+SketchUpCommonPreferences.dll

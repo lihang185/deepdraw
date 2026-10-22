@@ -1,4 +1,4 @@
-"""Education material browser using the current client's Designer interface."""
+"""Base material browser using the current client's Designer interface."""
 from pathlib import Path
 from engine.qt import QtCore, QtGui, QtWidgets
 from engine.mutation_guard import human_callback, check_mutation

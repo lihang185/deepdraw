@@ -1,4 +1,4 @@
-"""Export a human-selected component to a versioned education DIM."""
+"""Export a human-selected component to a versioned base DIM."""
 import pickle
 from pathlib import Path
 from engine import core, serialization as codec

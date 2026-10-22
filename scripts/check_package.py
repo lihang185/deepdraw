@@ -1,6 +1,6 @@
 """Smoke-test a built Windows client and its isolated SKP converter.
 
-Usage: python scripts/check_package.py path/to/DeepDrawEducation.exe
+Usage: python scripts/check_package.py path/to/DeepDrawBase.exe
 Only the child process created by this check is inspected and closed.
 """
 import argparse
@@ -38,9 +38,22 @@ def main():
     parser.add_argument('executable', type=Path)
     args = parser.parse_args()
     exe = args.executable.resolve()
+    forbidden = ('sketchupapi', 'sketchupcommonpreferences', 'suapi', 'suapi_extra', 'skp_exporter')
+    import pefile
+    for path in exe.parent.rglob('*'):
+        if not path.is_file():
+            continue
+        assert not any(path.name.lower().startswith(name) for name in forbidden), path
+        if path.suffix.lower() in ('.exe', '.dll', '.pyd'):
+            with pefile.PE(str(path), fast_load=True) as pe:
+                pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT'],
+                                                       pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT']])
+                for entry in list(getattr(pe, 'DIRECTORY_ENTRY_IMPORT', [])) + list(getattr(pe, 'DIRECTORY_ENTRY_DELAY_IMPORT', [])):
+                    name = entry.dll.decode('ascii').lower()
+                    assert not any(name.startswith(item) for item in forbidden), (path, name)
     report = ROOT/'runtime/test-results/package.json'
     report.parent.mkdir(parents=True, exist_ok=True)
-    result = dict(executable=str(exe), startup=False, clean_exit=False, skp_conversion=False)
+    result = dict(executable=str(exe), sdk_free=True, startup=False, clean_exit=False, skp_conversion=False)
     with tempfile.TemporaryDirectory() as directory:
         process = subprocess.Popen([str(exe)], cwd=directory)
         try:
@@ -49,7 +62,7 @@ def main():
             while time.monotonic() < deadline:
                 if process.poll() is not None:
                     raise RuntimeError('Packaged client exited during startup: '+str(process.returncode))
-                window = next((hwnd for hwnd,title in windows_for(process.pid) if title=='DeepDraw 教育版'), None)
+                window = next((hwnd for hwnd,title in windows_for(process.pid) if title=='智绘大师 v1.0 基础版'), None)
                 if window is not None:
                     break
                 time.sleep(.1)
@@ -70,9 +83,8 @@ def main():
             if process.poll() is None:
                 process.terminate()
                 process.wait(timeout=10)
-        legacy = exe.parent/'_internal/importers/sketchup'
         output = Path(directory)/'import.dim'
-        converted = subprocess.run([str(exe),'--convert-skp',str(legacy),str(ROOT/'data/ren.skp'),str(output)],
+        converted = subprocess.run([str(exe),'--convert-openskp',str(ROOT/'data/ren.skp'),str(output)],
                                    cwd=directory, timeout=45, capture_output=True)
         assert converted.returncode == 0, converted.stderr
         assert output.is_file() and output.stat().st_size > 100

@@ -31,13 +31,13 @@ This project shares much of its product positioning with [IngeTrazo](https://git
 
 ## Running the Application
 
-Double-click `start_education.cmd`, or run the application with a configured Python 3.8 interpreter:
+Double-click `start_base.cmd`, or run the application with a configured Python 3.8 interpreter:
 
 ```console
 C:\python\Python38\python.exe editor.py
 ```
 
-`editor.py` is the sole entry point and is also retained as the startup file for Eric IDE. Set `DEEPDRAW_EDUCATION_PYTHON` to specify the interpreter. See `requirements-education.txt` for dependencies.
+`editor.py` is the sole entry point and is also retained as the startup file for Eric IDE. Set `DEEPDRAW_BASE_PYTHON` to specify the interpreter. See `requirements_base.txt` for dependencies.
 
 ## Directory Structure
 
@@ -50,11 +50,11 @@ C:\python\Python38\python.exe editor.py
 | `engine/tools/` | Active interactive modeling tools, with one implementation per tool |
 | `engine/viewer/` | Viewport, camera, section cuts, annotation display, and shadows |
 | `engine/native/cp38/` | Matching native geometry and rendering binaries |
-| `assets/` | Education edition icons and Qt resource manifest |
+| `assets/` | Base edition icons and Qt resource manifest |
 | `data/` | Existing models, materials, and asset data; these files are not modified during reorganization |
-| `importers/sketchup/` | Isolated SKP import process using the current engine, pybind11 modules, and SDK DLLs |
-| `native/sketchup/` | pybind11/CMake source code, SDK, and regression checks for suapi, suapi_extra, and skp_exporter |
-| `plugins/` | Extension entry points compatible with the current education edition; obsolete plugins have been removed |
+| `importers/openskp/` | Isolated OpenSKP conversion, texture baking and CPython 3.8 binding; no SketchUp SDK |
+| `native/openskp/` | OpenSKP binding, CMake configuration and SDK-free regression checks |
+| `plugins/` | Extension entry points compatible with the current base edition; obsolete plugins have been removed |
 | `scripts/` | Development tools |
 | `tests/` | File format checks and regression checks using real Qt/OpenGL |
 | `packaging/` | Standalone PyInstaller packaging configuration |
@@ -69,10 +69,10 @@ Currently, only **64-bit CPython 3.8 (x64) on Windows** is supported. The bundle
 2. Run the following command from the project root to install the runtime dependencies:
 
    ```console
-   C:\python\Python38\python.exe -m pip install -r requirements-education.txt
+   C:\python\Python38\python.exe -m pip install -r requirements_base.txt
    ```
 
-   Runtime dependencies include PySide2, PyOpenGL, NumPy, and Pillow. See `requirements-education.txt` for version requirements.
+   Runtime dependencies include PySide2, PyOpenGL, NumPy, and Pillow. See `requirements_base.txt` for version requirements.
 
-3. Keep the bundled native extensions and matching DLLs in `engine/native/cp38/` and `importers/sketchup/`.
-4. Double-click `start_education.cmd` to launch the application. If Python is installed elsewhere, set the `DEEPDRAW_EDUCATION_PYTHON` environment variable to the full path of your 64-bit Python 3.8 interpreter.
+3. Keep the bundled native extensions and matching DLLs in `engine/native/cp38/` and `importers/openskp/`.
+4. Double-click `start_base.cmd` to launch the application. If Python is installed elsewhere, set the `DEEPDRAW_BASE_PYTHON` environment variable to the full path of your 64-bit Python 3.8 interpreter.

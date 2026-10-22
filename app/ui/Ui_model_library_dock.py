@@ -14,23 +14,23 @@ from PySide2.QtWidgets import *
 
 
 class Ui_ModelLibraryDock(object):
-    def setupUi(self, educationLibraryDock):
-        if not educationLibraryDock.objectName():
-            educationLibraryDock.setObjectName(u"educationLibraryDock")
-        educationLibraryDock.setMinimumSize(QSize(300, 0))
+    def setupUi(self, baseLibraryDock):
+        if not baseLibraryDock.objectName():
+            baseLibraryDock.setObjectName(u"baseLibraryDock")
+        baseLibraryDock.setMinimumSize(QSize(300, 0))
         self.dockContents = QWidget()
         self.dockContents.setObjectName(u"dockContents")
         self.contentLayout = QVBoxLayout(self.dockContents)
         self.contentLayout.setObjectName(u"contentLayout")
         self.contentLayout.setContentsMargins(0, 0, 0, 0)
-        educationLibraryDock.setWidget(self.dockContents)
+        baseLibraryDock.setWidget(self.dockContents)
 
-        self.retranslateUi(educationLibraryDock)
+        self.retranslateUi(baseLibraryDock)
 
-        QMetaObject.connectSlotsByName(educationLibraryDock)
+        QMetaObject.connectSlotsByName(baseLibraryDock)
     # setupUi
 
-    def retranslateUi(self, educationLibraryDock):
+    def retranslateUi(self, baseLibraryDock):
         pass
     # retranslateUi
 

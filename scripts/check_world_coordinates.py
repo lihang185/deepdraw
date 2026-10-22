@@ -1,4 +1,4 @@
-"""Education-only native GL, world picking and scaled numerical input checks."""
+"""Base-only native GL, world picking and scaled numerical input checks."""
 import sys,traceback,math
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
@@ -137,7 +137,7 @@ def run():
   assert any(image.pixelColor(x,y).red()<230 for x in range(0,640,3) for y in range(0,480,3)),'Empty render'
   output=root/'runtime/world-coordinates.png';output.parent.mkdir(exist_ok=True);image.save(str(output))
   fbo.release();del fbo;v.is_offscreen_render=False;v.doneCurrent()
-  print('EDUCATION_WORLD_PICK_RENDER_NUMERIC_LENGTH_LOCAL_AXES_OK',flush=True)
+  print('BASE_WORLD_PICK_RENDER_NUMERIC_LENGTH_LOCAL_AXES_OK',flush=True)
  except Exception:errors.append(traceback.format_exc())
  finally:h.cancel_tool();h.release_model();h.hide();app.quit()
 QtCore.QTimer.singleShot(1800,run);app.exec_()

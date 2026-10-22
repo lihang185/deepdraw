@@ -1,4 +1,4 @@
-"""Education asset browsers hosted in the shared tabbed sidebar."""
+"""Base asset browsers hosted in the shared tabbed sidebar."""
 from engine.qt import QtWidgets
 from .Ui_model_library_dock import Ui_ModelLibraryDock
 

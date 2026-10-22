@@ -1,4 +1,4 @@
-"""Run DeepDraw Education with CPython 3.8 x64."""
+"""Run DeepDraw Base with CPython 3.8 x64."""
 import sys
 from app.bootstrap import main
 

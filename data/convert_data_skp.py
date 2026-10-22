@@ -37,12 +37,12 @@ def write_report(path, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--directory', type=Path, default=ROOT, help='Input tree (default: education data)')
+    parser.add_argument('--directory', type=Path, default=ROOT, help='Input tree (default: base data)')
     parser.add_argument('--overwrite', action='store_true', help='Replace existing DAI files')
     parser.add_argument('--timeout', type=int, default=600, help='Seconds allowed per file')
     args = parser.parse_args()
     if sys.version_info[:2] != (3, 8) or struct.calcsize('P') != 8:
-        parser.error('Use CPython 3.8 x64, matching the education engine')
+        parser.error('Use CPython 3.8 x64, matching the base engine')
     directory = args.directory.resolve()
     if not directory.is_dir() or args.timeout <= 0:
         parser.error('Input directory must exist and timeout must be positive')
@@ -55,7 +55,6 @@ def main():
     report = dict(directory=str(directory), interpreter=sys.executable, total=len(sources),
                   succeeded=0, failed=0, status='running', results=[])
     write_report(report_path, report)
-    runtime = ROOT/'importers/sketchup'
     env = dict(os.environ, PYTHONIOENCODING='utf-8')
     print('Found {} SKP files. Report: {}'.format(len(sources), report_path), flush=True)
     for index, source in enumerate(sources, 1):
@@ -74,8 +73,8 @@ def main():
             # Stage beside the destination so replacement is atomic on its volume.
             with tempfile.TemporaryDirectory(prefix='.skp-convert-', dir=str(source.parent)) as scratch:
                 staged = Path(scratch)/'converted.dim'
-                command = [sys.executable, '-u', '-X', 'faulthandler', str(runtime/'convert.py'),
-                           str(runtime), str(source), str(staged)]
+                command = [sys.executable, '-u', '-X', 'faulthandler', str(ROOT/'editor.py'),
+                           '--convert-openskp', str(source), str(staged)]
                 with log.open('wb') as stream:
                     result = subprocess.run(command, cwd=str(ROOT), env=env, stdout=stream,
                                             stderr=subprocess.STDOUT, timeout=args.timeout)

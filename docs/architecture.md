@@ -1,8 +1,8 @@
-# 教育版架构与维护边界
+# 基础版架构与维护边界
 
 ## 程序和文档所有权
 
-`editor.py` 调用 `app.bootstrap.main()`。启动代码负责 QApplication 和唯一主窗口；`app.main_window.EditorMainWindow` 继续拥有模型、EditingContext、场景管理器和面板。保留原教育版 QMainWindow 架构，不引入 AI 版 EngineDocument、命令服务、任务队列或接管机制。
+`editor.py` 调用 `app.bootstrap.main()`。启动代码负责 QApplication 和唯一主窗口；`app.main_window.EditorMainWindow` 继续拥有模型、EditingContext、场景管理器和面板。保留原基础版 QMainWindow 架构，不引入 AI 版 EngineDocument、命令服务、任务队列或接管机制。
 
 主窗口按生命周期、面板/工具调度、文件操作、编辑操作、视图设置、扩展和具名 Qt 槽编排。Qt 自动连接槽必须留在具体 QObject 类上，避免混入普通 Python mixin 导致旧 PySide2 原生崩溃。
 
@@ -28,9 +28,9 @@
 
 ## SketchUp 导入
 
-`importers/sketchup/convert.py` 在独立进程运行，调用 `import_model.py`，由当前 editor2 的 CEntityFactory 创建几何、组件和模型，用 `engine.model_files` 原子写入 payload 3 的临时 DIM。主进程沿用已有异步导入和组件插入流程。`native.py` 统一加载固定目录内的 pybind11 模块，不向主进程的 sys.path 添加旧绑定目录。
+`importers/openskp/convert.py` 在独立进程中使用 OpenSKP 解析 SKP，通过当前 editor2 的 CEntityFactory 构建模型和烘焙纹理，再由 engine.model_files 原子写入 DIM。主进程保留异步导入和组件插入流程。
 
-`suapi`、`suapi_extra`、`skp_exporter` 的维护源码位于 `native/sketchup/`，统一以 pybind11/CMake 构建。前两者封装 SketchUp SDK；导出器链接 `engine/native/cp38/DeepDrawAPI.h` 与 `editor2.cp38-win_amd64.lib`，直接接收当前 editor2.CModel。通过 `engine.sketchup_export` 导出。导入和导出均不再依赖旧 DeepDrawAPI.dll、sbksueditor、libshiboken.dll 或 binary_file_v2.pyd，这些旧文件已删除。旧 DIM 读取器和 binary_file_v2 记录映射也已删除。原生构建与回归命令见 `native/sketchup/README.md`。
+原生绑定源码位于 `native/openskp/`，采用 pybind11/CMake，构建脚本为 `scripts/build_openskp.ps1`。仓库当前版本和发行包均不包含 SketchUp SDK。
 
 ## 扩展
 

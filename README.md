@@ -32,13 +32,13 @@ DeepDraw 是一款 SketchUp 的替代产品，也是一款中国产的轻量化�
 
 ## 启动
 
-双击 `start_education.cmd`，或使用配置好的 Python 3.8 运行：
+双击 `start_base.cmd`，或使用配置好的 Python 3.8 运行：
 
 ```console
 C:\python\Python38\python.exe editor.py
 ```
 
-`editor.py` 是唯一启动入口；也保留为 Eric IDE 的启动文件。`DEEPDRAW_EDUCATION_PYTHON` 可以指定解释器。依赖见 `requirements-education.txt`。
+`editor.py` 是唯一启动入口；也保留为 Eric IDE 的启动文件。`DEEPDRAW_BASE_PYTHON` 可以指定解释器。依赖见 `requirements_base.txt`。
 
 ## 目录
 
@@ -51,11 +51,11 @@ C:\python\Python38\python.exe editor.py
 | `engine/tools/` | 当前使用的人工交互工具，每种工具仅保留一份实现 |
 | `engine/viewer/` | 视图区、相机、剖切、标注显示和阴影 |
 | `engine/native/cp38/` | 配套的原生几何和渲染二进制 |
-| `assets/` | 教育版图标与 Qt 资源清单 |
+| `assets/` | 基础版图标与 Qt 资源清单 |
 | `data/` | 现有模型、材质及素材数据；整理过程不修改这些文件 |
-| `importers/sketchup/` | 使用当前引擎的独立 SKP 导入进程、pybind11 模块及 SDK DLL |
-| `native/sketchup/` | suapi、suapi_extra、skp_exporter 的 pybind11/CMake 源码、SDK 与回归检查 |
-| `plugins/` | 兼容当前教育版的扩展入口；废弃旧插件已删除 |
+| `importers/openskp/` | OpenSKP 独立导入进程、材质烘焙和 CPython 3.8 绑定，不依赖 SketchUp SDK |
+| `native/openskp/` | OpenSKP 绑定、CMake 配置及无 SDK 回归检查 |
+| `plugins/` | 兼容当前基础版的扩展入口；废弃旧插件已删除 |
 | `scripts/` | 开发工具 |
 | `tests/` | 文件格式和真实 Qt/OpenGL 回归检查 |
 | `packaging/` | 独立 PyInstaller 打包配置 |
@@ -70,10 +70,10 @@ C:\python\Python38\python.exe editor.py
 2. 在项目根目录执行以下命令，安装运行依赖：
 
    ```console
-   C:\python\Python38\python.exe -m pip install -r requirements-education.txt
+   C:\python\Python38\python.exe -m pip install -r requirements_base.txt
    ```
 
-   运行依赖包括 PySide2、PyOpenGL、NumPy 和 Pillow，版本要求见 `requirements-education.txt`。
+   运行依赖包括 PySide2、PyOpenGL、NumPy 和 Pillow，版本要求见 `requirements_base.txt`。
 
-3. 保留项目自带的 `engine/native/cp38/` 和 `importers/sketchup/` 中的原生扩展及配套 DLL。
-4. 双击 `start_education.cmd` 启动程序。如果 Python 安装在其他位置，可将环境变量 `DEEPDRAW_EDUCATION_PYTHON` 设置为该 Python 3.8 64 位解释器的完整路径。
+3. 保留项目自带的 `engine/native/cp38/` 和 `importers/openskp/` 中的原生扩展及配套 DLL。
+4. 双击 `start_base.cmd` 启动程序。如果 Python 安装在其他位置，可将环境变量 `DEEPDRAW_BASE_PYTHON` 设置为该 Python 3.8 64 位解释器的完整路径。

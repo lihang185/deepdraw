@@ -1,4 +1,4 @@
-"""Education tool commit and nested vertex snap regression, real native engine."""
+"""Base tool commit and nested vertex snap regression, real native engine."""
 import sys,time,traceback
 from pathlib import Path
 from types import SimpleNamespace

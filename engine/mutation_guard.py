@@ -1,4 +1,4 @@
-"""Education editing stays on the Qt main thread; there is no AI owner."""
+"""Base editing stays on the Qt main thread; there is no AI owner."""
 from functools import wraps
 from contextlib import contextmanager
 

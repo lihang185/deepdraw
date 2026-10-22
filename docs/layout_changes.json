@@ -94,5 +94,6 @@
     "importers/sketchup/editor_cpp_loader.py"
   ],
   "removed_legacy_files": 659,
-  "retained_legacy_runtime": "importers/sketchup (isolated active converter)"
+  "retained_legacy_runtime": null,
+  "current_skp_runtime": "importers/openskp (SDK-free isolated converter)"
 }

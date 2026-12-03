@@ -17,7 +17,7 @@ def diagnose(pipeline):
         reasons=set();memo[comp]=reasons
         if comp.GetNumFaces():
             for entity in comp.EnumEntities():
-                if isinstance(entity,core.CFace) and visible_entity(entity):
+                if isinstance(entity,core.Face) and visible_entity(entity):
                     material=entity.GetMaterial()
                     if material is not None and material.use_opacity:
                         reasons.add('透明材质/子树');break

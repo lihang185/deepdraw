@@ -8,26 +8,26 @@ class MaterialAssets:
     def update_material(self, material_id, changes):
         """Edit in place; native property setters record changes for undo."""
         self.s.edit.require_operation()
-        material = next((self.s.model.getMaterial(i) for i in range(self.s.model.getNumMaterials())
-                         if self.s.model.getMaterial(i).GetID() == material_id
-                         and not self.s.model.getMaterial(i).IsMarkedDeleted()), None)
+        material = next((self.s.model.GetMaterial(i) for i in range(self.s.model.GetNumMaterials())
+                         if self.s.model.GetMaterial(i).GetID() == material_id
+                         and not self.s.model.GetMaterial(i).IsMarkedDeleted()), None)
         if material is None:
             raise ValueError('Scene material no longer exists')
         texture = material.GetTexture()
         if any(key in changes for key in ('texture_path', 'size_u', 'size_v')):
             if changes.get('texture_path'):
-                dib = core.CDib.Load(bytearray(Path(changes['texture_path']).read_bytes()))
+                dib = core.FileBlock.Load(bytearray(Path(changes['texture_path']).read_bytes()))
                 name = changes.get('texture', Path(changes['texture_path']).name)
             elif texture is not None:
                 dib, name = texture.GetDib(), texture.name
             else:
                 raise ValueError('请先选择贴图，再修改贴图尺寸')
-            texture = core.CTexture.Load(name, float(changes.get('size_u', texture.size_u if texture else 100)),
+            texture = core.Texture.Load(name, float(changes.get('size_u', texture.size_u if texture else 100)),
                                          float(changes.get('size_v', texture.size_v if texture else 100)), dib)
         material.Record(True)
         for key in ('color', 'edge_color'):
             if key in changes:
-                setattr(material, key, core.CVector3D(*(v / 255.0 for v in changes[key])))
+                setattr(material, key, core.Vector3D(*(v / 255.0 for v in changes[key])))
         for key in ('use_opacity', 'use_edge_color', 'opacity'):
             if key in changes:
                 setattr(material, key, changes[key])
@@ -55,14 +55,14 @@ class MaterialAssets:
         texture = None
         if info.get('texture_path') or info.get('texture_bytes'):
             data = info.get('texture_bytes') or Path(info['texture_path']).read_bytes()
-            dib = core.CDib.Load(bytearray(data))
-            texture = core.CTexture.Load(info['texture'], float(info['size_u']), float(info['size_v']), dib)
+            dib = core.FileBlock.Load(bytearray(data))
+            texture = core.Texture.Load(info['texture'], float(info['size_u']), float(info['size_v']), dib)
         import math
         import re
         from engine.qt import QtGui
         base_name = info['name']
-        existing = [self.s.model.getMaterial(i) for i in range(self.s.model.getNumMaterials())
-                    if not self.s.model.getMaterial(i).IsMarkedDeleted()]
+        existing = [self.s.model.GetMaterial(i) for i in range(self.s.model.GetNumMaterials())
+                    if not self.s.model.GetMaterial(i).IsMarkedDeleted()]
         def same_number(a, b):
             return math.isclose(float(a), float(b), rel_tol=1e-6, abs_tol=1e-6)
         def same_color(native, values):
@@ -94,12 +94,12 @@ class MaterialAssets:
         while name in names:
             name = '{}_{:02d}'.format(base_name, suffix)
             suffix += 1
-        material = core.CMaterial.Load(name, core.CVector3D(*(v/255.0 for v in info['color'])),
+        material = core.Material.Load(name, core.Vector3D(*(v/255.0 for v in info['color'])),
                                        bool(info.get('use_opacity', False)), float(info.get('opacity', 1)), texture)
         material.use_edge_color = bool(info.get('use_edge_color', info.get('use_line_color', False)))
-        material.edge_color = core.CVector3D(*(v / 255.0 for v in
+        material.edge_color = core.Vector3D(*(v / 255.0 for v in
             info.get('edge_color', info.get('line_color', [0, 0, 0]))))
-        self.s.model.addMaterial(material)
+        self.s.model.AddMaterial(material)
         return material
 
 

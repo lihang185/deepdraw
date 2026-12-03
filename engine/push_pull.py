@@ -8,7 +8,7 @@ class PushPullController:
     def begin(self, face, model):
         self.model = model
         self.comp = model.GetActiveComponent()
-        self.factory = core.CEntityFactory(model)
+        self.factory = core.EntityFactory(model)
         
         self.filter_set = set()
         
@@ -92,7 +92,7 @@ class PushPullController:
             break
         
         face_normal = plane.GetNormal()
-        new_plane = core.CPlane(face_normal, point1)
+        new_plane = core.Plane(face_normal, point1)
         face.SetPlane(new_plane)
     
     def push(self, diff):
@@ -122,8 +122,8 @@ class PushPullController:
     
     def finish(self):
         comp = self.comp
-        manager = core.CMergeEventManager()
-        merge = core.CMergeController(comp, [self.push_face], manager)
+        manager = core.MergeEventManager()
+        merge = core.MergeOperation(comp, [self.push_face], manager)
         pushed_id = self.push_face.GetID()
         try:
             merge.Compute()
@@ -288,7 +288,7 @@ class PushPullController:
         
         dist = -cv1.Dot(face_normal)
         
-        return core.CPlane(face_normal.x, face_normal.y, face_normal.z, dist)
+        return core.Plane(face_normal.x, face_normal.y, face_normal.z, dist)
     
     def create_strip(self, push_face, loop, new_loop):
         comp = self.comp

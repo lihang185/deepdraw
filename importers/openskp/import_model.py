@@ -15,7 +15,7 @@ def vector(values, scale=1.0):
     values = tuple(values)
     if len(values) != 3 or not all(math.isfinite(v) for v in values):
         raise ValueError('Invalid OpenSKP vertex/vector')
-    return core.CVector3D(*(v * scale for v in values))
+    return core.Vector3D(*(v * scale for v in values))
 
 
 def transform(data):
@@ -23,7 +23,7 @@ def transform(data):
     # translation, homogeneous divisor (despite its public 4x4 comment).
     if len(data) != 13 or not all(math.isfinite(v) for v in data) or data[12] == 0:
         raise ValueError('Invalid OpenSKP instance transformation')
-    matrix = core.CMatrix()
+    matrix = core.Matrix()
     for axis in range(3):
         matrix.SetAxis(axis, vector([data[row*3+axis] for row in range(3)], 1.0/data[12]))
     matrix.SetRow(3, vector(data[9:12], CM_PER_INCH/data[12]))
@@ -48,7 +48,7 @@ def dot(a, b):
 class ModelImporter:
     def __init__(self, model, records):
         self.model, self.records = model, records
-        self.factory = core.CEntityFactory(model)
+        self.factory = core.EntityFactory(model)
         self.definitions, self.materials, self.layers = {}, {}, {}
         self.references = []
         self.warnings = set()
@@ -80,19 +80,19 @@ class ModelImporter:
                 data = bake_texture(source)
                 if source['colorized'] and not source['colorize_type_known']:
                     self.warnings.add('Legacy texture tint baked using HSL shift; original colorize mode is unavailable.')
-                dib = core.CDib.Load(bytearray(data))
+                dib = core.FileBlock.Load(bytearray(data))
                 self.references.append(dib)
                 name = Path(info['name']).name
                 if data is not info['data']:
                     name = str(Path(name).with_suffix('.png'))
-                texture = core.CTexture.Load(name,
+                texture = core.Texture.Load(name,
                     sizes[0]*CM_PER_INCH, sizes[1]*CM_PER_INCH, dib)
             opacity = source['opacity']
             if not math.isfinite(opacity) or not 0 <= opacity <= 1:
                 raise ValueError('Invalid OpenSKP opacity')
-            mat = serialization.load_CMaterial(source['name'], vector(source['color'][:3], 1/255.0),
+            mat = serialization.load_Material(source['name'], vector(source['color'][:3], 1/255.0),
                                                opacity != 1.0, opacity, texture)
-            self.model.addMaterial(mat)
+            self.model.AddMaterial(mat)
             for identifier in source['ids']:
                 self.materials[identifier] = mat
 
@@ -117,8 +117,8 @@ class ModelImporter:
         data[7] *= CM_PER_INCH
         data[2] /= CM_PER_INCH
         data[5] /= CM_PER_INCH
-        matrix = core.CMatrix33.Load(data)
-        coords = serialization.load_CFaceTextureCoords(matrix).AddToUndoManager()
+        matrix = core.Matrix33.Load(data)
+        coords = serialization.load_FaceTextureCoords(matrix).AddToUndoManager()
         self.references.append(coords)
         return coords
 
@@ -180,7 +180,7 @@ class ModelImporter:
                 loops.append(loop)
                 face.AddLoop(loop)
             self.references.extend(loops)
-            face.SetPlane(core.CPlane(*normal, -dot(normal, points[0][0])*CM_PER_INCH))
+            face.SetPlane(core.Plane(*normal, -dot(normal, points[0][0])*CM_PER_INCH))
             face.SetHide(f['hidden'])
             self.layer(face, f['layer'])
             face.SetMaterial(self.material(f['material']))
@@ -224,13 +224,13 @@ class ModelImporter:
             visit(instance['definition'])
         self.build_materials()
         for layer in self.records['layers']:
-            value = core.CLayer.Load(layer['name'], layer['hidden'], None)
-            self.model.addLayer(value)
+            value = core.Layer.Load(layer['name'], layer['hidden'], None)
+            self.model.AddLayer(value)
             self.layers[layer['name']] = value
         for key, source in self.records['definitions'].items():
             definition = self.factory.NewComponentDefinition()
             definition.name = source['name']
-            self.model.addDefinition(definition)
+            self.model.AddDefinition(definition)
             self.definitions[key] = definition
         for key, source in self.records['definitions'].items():
             self.component(source, self.definitions[key])
@@ -246,7 +246,7 @@ def convert(source_path, output_path):
     except ImportError as error:
         raise RuntimeError('Build OpenSKP first: scripts/build_openskp.ps1 -Install') from error
     records = _openskp.read(str(source))
-    model = core.CModel()
+    model = core.Model()
     importer = None
     try:
         importer = ModelImporter(model, records)

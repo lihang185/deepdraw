@@ -50,7 +50,7 @@ class FollowMeTool(core.IBaseTool):
         self.is_begin = False
         self.plan = None
         self.path = None
-        self.picker = core.CPickHelper(self.view.view_proxy)
+        self.picker = core.PickResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
         dd = self.view.mainWindow.editing
         selected = list(self.view.model.GetSelection())

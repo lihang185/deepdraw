@@ -12,10 +12,10 @@ class Build:
         parent = parent or self.s.scene.root
         if name in parent.names() and len(parent.named(name)):
             raise ValueError('Name already exists: ' + name)
-        factory = core.CEntityFactory(self.s.model)
+        factory = core.EntityFactory(self.s.model)
         definition = factory.NewComponentDefinition()
         definition.name, definition.description = name, description
-        self.s.model.addDefinition(definition)
+        self.s.model.AddDefinition(definition)
         inst = factory.NewComponentInstance()
         inst.name = name
         inst.SetDefinition(definition)

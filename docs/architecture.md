@@ -4,7 +4,7 @@
 
 `editor.py` 调用 `app.bootstrap.main()`。启动代码负责 QApplication 和唯一主窗口；`app.main_window.EditorMainWindow` 继续拥有模型、EditingContext、场景管理器和面板。保留原基础版 QMainWindow 架构，不引入 AI 版 EngineDocument、命令服务、任务队列或接管机制。
 
-主窗口按生命周期、面板/工具调度、文件操作、编辑操作、视图设置、扩展和具名 Qt 槽编排。Qt 自动连接槽必须留在具体 QObject 类上，避免混入普通 Python mixin 导致旧 PySide2 原生崩溃。
+主窗口按生命周期、面板/工具调度、文件操作、编辑操作、视图设置、扩展和具名 Qt 槽编排。Qt 自动连接槽必须留在具体 QObject 类上，避免混入普通 Python mixin 导致旧 PySide6 原生崩溃。
 
 模型替换必须先结束当前工具，再通知面板清理引用、使旧 EditingContext 失效，最后释放原生模型。面板跨事件循环只保存 ID/token，不保留失效的原生对象。
 
@@ -28,7 +28,7 @@
 
 ## SketchUp 导入
 
-`importers/openskp/convert.py` 在独立进程中使用 OpenSKP 解析 SKP，通过当前 editor2 的 CEntityFactory 构建模型和烘焙纹理，再由 engine.model_files 原子写入 DIM。主进程保留异步导入和组件插入流程。
+`importers/openskp/convert.py` 在独立进程中使用 OpenSKP 解析 SKP，通过当前 editor2 的 EntityFactory 构建模型和烘焙纹理，再由 engine.model_files 原子写入 DIM。主进程保留异步导入和组件插入流程。
 
 原生绑定源码位于 `native/openskp/`，采用 pybind11/CMake，构建脚本为 `scripts/build_openskp.ps1`。仓库当前版本和发行包均不包含 SketchUp SDK。
 
@@ -40,4 +40,4 @@
 
 `tests/run_checks.py` 串行执行真实窗口检查，覆盖图元、推拉、变换、撤销、剖切、图层/场景、材质、文字、右键菜单、SKP 导入和 DIM 保存/读取。素材 SHA-256 基线在 `docs/data_integrity.json`。对比基线能证明整理没有改写原始素材。
 
-启动入口测试使用真实 QApplication 的事件循环，不继承 QApplication 替代生产对象（当前 PySide2 在这种测试替身退出时可能触发原生析构异常）。
+启动入口测试使用真实 QApplication 的事件循环，不继承 QApplication 替代生产对象（当前 PySide6 在这种测试替身退出时可能触发原生析构异常）。

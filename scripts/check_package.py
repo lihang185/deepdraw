@@ -69,7 +69,7 @@ def main():
             if window is None:
                 raise RuntimeError('No main window: '+repr(windows_for(process.pid)))
             time.sleep(2)
-            from PySide2 import QtGui
+            from PySide6 import QtGui
             app = QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
             image = app.primaryScreen().grabWindow(window)
             assert not image.isNull()
@@ -90,7 +90,7 @@ def main():
         assert output.is_file() and output.stat().st_size > 100
         sys.path.insert(0,str(ROOT))
         from engine import core, model_files
-        model = core.CModel()
+        model = core.Model()
         assert model_files.load_sketchup_model(model,str(output))
         assert list(model.GetTopComponent().EnumEntities())
         model.Release()

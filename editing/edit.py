@@ -10,7 +10,7 @@ def vector(value):
     values = tuple(float(v) for v in value)
     if len(values) != 3 or not all(math.isfinite(v) for v in values):
         raise ValueError('Expected three finite coordinates')
-    return core.CVector3D(*values)
+    return core.Vector3D(*values)
 
 
 class Edit:
@@ -153,7 +153,7 @@ class Edit:
             from .reference import locked
             if locked(e):
                 raise ValueError('Image reference is locked; use deepdraw.reference.calibrate')
-            comp = e if isinstance(e, core.CComponent) else e.GetParentComponent()
+            comp = e if isinstance(e, core.Component) else e.GetParentComponent()
             if comp is None:
                 raise ValueError('Pass the owning container for internal entities')
             self.active[comp.GetID()] = comp
@@ -164,7 +164,7 @@ class Edit:
         entities = self.s.unwrap(target)
         from .reference import locked
         for entity in entities:
-            if not isinstance(entity, core.CComponentInstance):
+            if not isinstance(entity, core.ComponentInstance):
                 raise TypeError('touch_transform expects component instances')
             if entity.IsMarkedDeleted() or entity.GetParentComponent() is None:
                 raise ValueError('Transform requires a live instance in a container')
@@ -192,7 +192,7 @@ class Edit:
                 bounds_affected[parent.GetID()] = parent
         for comp in (() if material_only else affected.values()):
             for e in comp.EnumEntities():
-                if isinstance(e, core.CFace):
+                if isinstance(e, core.Face):
                     # Loaded decorative meshes may contain tiny faces whose
                     # saved plane is valid but cannot be recomputed. History
                     # restores stored geometry; keep that plane and still run
@@ -226,7 +226,7 @@ class Edit:
         elif local_geometry:
             for comp in bounds_affected.values():
                 comp.MarkBoundingBoxDirty()
-                if isinstance(comp, core.CComponentDefinition):
+                if isinstance(comp, core.ComponentDefinition):
                     self._deferred_bounds[comp.GetID()] = comp
         elif getattr(self.s.widget, 'incremental_edit_bounds', True):
             self._refresh_affected_bounds(bounds_affected.values())
@@ -261,7 +261,7 @@ class Edit:
                 continue
             ident = comp.GetID()
             affected[ident] = comp
-            if not isinstance(comp, core.CComponentDefinition):
+            if not isinstance(comp, core.ComponentDefinition):
                 continue
             for inst in comp.GetInstances():
                 if inst.IsMarkedDeleted():
@@ -295,7 +295,7 @@ class Edit:
     def extrude(self, face, delta):
         self.require_operation()
         face = self.s.single(face)
-        if not isinstance(face, core.CFace):
+        if not isinstance(face, core.Face):
             raise TypeError('extrude expects a face')
         if face.GetParentComponent() != self.s.model.GetActiveComponent():
             raise ValueError('Enter the component with deepdraw.edit.enter(instance) before extruding')
@@ -312,7 +312,7 @@ class Edit:
     def enter(self, instance):
         self.require_operation()
         native = self.s.single(instance)
-        if not isinstance(native, core.CComponentInstance):
+        if not isinstance(native, core.ComponentInstance):
             raise TypeError('Expected component instance')
         self.s.model.OpenComponent(native)
         try:
@@ -329,7 +329,7 @@ class Edit:
         def collect(comp):
             if comp.IsMarkedDeleted() or comp.GetID() in affected:return
             affected[comp.GetID()]=comp
-            if isinstance(comp,core.CComponentDefinition):
+            if isinstance(comp,core.ComponentDefinition):
                 for inst in comp.GetInstances():
                     if inst.IsMarkedDeleted():continue
                     instances.add(inst)

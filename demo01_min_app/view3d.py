@@ -1,7 +1,9 @@
-from PySide2.QtCore import Qt, QPoint, QRect, QTimer
-from PySide2.QtGui import QPainter, QMatrix4x4, QVector3D, QVector4D, QOpenGLVersionProfile, QOpenGLFunctions, QPen, QColor
-#from PySide2.QtGui import QOpenGLFramebufferObjectFormat, QOpenGLFramebufferObject
-from PySide2.QtWidgets import QOpenGLWidget, QMessageBox
+from PySide6.QtOpenGL import QOpenGLVersionProfile, QOpenGLVersionFunctionsFactory
+from PySide6.QtCore import Qt, QPoint, QRect, QTimer
+from PySide6.QtGui import QPainter, QMatrix4x4, QVector3D, QVector4D, QOpenGLFunctions, QPen, QColor
+#from PySide6.QtGui import QOpenGLFramebufferObjectFormat, QOpenGLFramebufferObject
+from PySide6.QtWidgets import QMessageBox
+from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from time import perf_counter
 import OpenGL.GL
 import OpenGL.GLU
@@ -11,10 +13,10 @@ import math
 import gc
 
 import core
-from render_pipeline import RenderPipeline
+from render_pipeline_orig import RenderPipeline
 
 def q2c(d):
-    return core.CVector3D(*d.toTuple())
+    return core.Vector3D(*d.toTuple())
 from tool_camera import CameraTool
 
 class ModeEnum:
@@ -79,7 +81,7 @@ class SuCamera:
     
     def GetTarget(self):
         p = self.target
-        return core.CVector3D(p.x(), p.y(), p.z())
+        return core.Vector3D(p.x(), p.y(), p.z())
         
 #class IViewObserver:
 #    def onViewChanged(view):
@@ -93,7 +95,7 @@ class IViewProxy(core.IView):
     
     def ComputeCameraRay(self, x, y):
         orig, dir, end = self.view.ComputeCameraRay(x, y)
-        return core.CStraightLine(orig, dir)
+        return core.StraightLine(orig, dir)
         
     def ComputeHightAtRayDepth(self, z):
         return self.view.ComputeHightAtRayDepth(z)
@@ -132,7 +134,7 @@ class View3D(QOpenGLWidget):
         
         self.setFocusPolicy(Qt.StrongFocus);
         
-        self.pressButton = 0
+        self.pressButton = Qt.NoButton
         self.lastPos = QPoint()
         
         self.first_click = False
@@ -219,7 +221,7 @@ class View3D(QOpenGLWidget):
         if False:
             version_profile = QOpenGLVersionProfile()
             version_profile.setVersion(2, 0)
-            self.gl = self.context().versionFunctions(version_profile)
+            self.gl = QOpenGLVersionFunctionsFactory.get(version_profile, self.context())
             self.gl.initializeOpenGLFunctions()
    
     def setStatusBar(self, msg):
@@ -572,7 +574,7 @@ class View3D(QOpenGLWidget):
         
     def ComputePickRay(self, x, y):
         ray_start, ray_dir, ray_end = self.ComputeCameraRay(x, y)
-        return core.CStraightLine(ray_start, ray_dir)
+        return core.StraightLine(ray_start, ray_dir)
 
     def ComputeCameraRay(self, x, y):
         view_width = self.width()
@@ -598,7 +600,7 @@ class View3D(QOpenGLWidget):
 
     def ComputeCameraRay2(self, x, y):   
         orig, dir, end = self.ComputeCameraRay(x, y)
-        return core.CStraightLine(orig, dir)
+        return core.StraightLine(orig, dir)
     
     def CheckValidityMessage(self):
         model = self.model
@@ -624,20 +626,20 @@ class View3D(QOpenGLWidget):
         
         mod = event.modifiers()
         
-        if self.pressButton == 1:
+        if self.pressButton == Qt.LeftButton:
             if self.model and not self.model.HasError():
                 if self.active_tool:
-                    self.active_tool.on_left_button_down(event.pos(), mod)
+                    self.active_tool.on_left_button_down(event.position().toPoint(), mod)
                     
                     #====================
                     # Error Check
                     #====================
                     self.CheckValidityMessage()
 
-        elif self.pressButton == 4:
-            self.camera_tool.on_left_button_down(event.pos(), mod)
+        elif self.pressButton == Qt.MiddleButton:
+            self.camera_tool.on_left_button_down(event.position().toPoint(), mod)
             
-        elif self.pressButton == 2:
+        elif self.pressButton == Qt.RightButton:
             pass
             
         #self.releaseMouse()
@@ -646,22 +648,22 @@ class View3D(QOpenGLWidget):
 
     
     def mouseReleaseEvent(self, event):
-        self.pressButton = 1
+        self.pressButton = Qt.NoButton
 
-        if event.button() == 1:
+        if event.button() == Qt.LeftButton:
             if self.model and not self.model.HasError():
                 if self.active_tool:
-                    self.active_tool.on_left_button_up(event.pos())
+                    self.active_tool.on_left_button_up(event.position().toPoint())
                 
                     #====================
                     # Error Check
                     #====================
                     self.CheckValidityMessage()
 
-        elif event.button() == 4:
-            self.camera_tool.on_left_button_up(event.pos())
+        elif event.button() == Qt.MiddleButton:
+            self.camera_tool.on_left_button_up(event.position().toPoint())
             
-        elif event.button() == 2:
+        elif event.button() == Qt.RightButton:
             pass
         
         #self.releaseMouse()
@@ -671,13 +673,13 @@ class View3D(QOpenGLWidget):
     def mouseMoveEvent(self, event):
         mod = event.modifiers()
         
-        if self.pressButton == 1:
+        if self.pressButton in (Qt.NoButton, Qt.LeftButton):
             if self.model and not self.model.HasError():
                 if self.active_tool:
-                    self.active_tool.on_mouse_move(event.pos(), mod)
+                    self.active_tool.on_mouse_move(event.position().toPoint(), mod)
             
-        elif self.pressButton == 4:
-            self.camera_tool.on_mouse_move(event.pos(), mod)
+        elif self.pressButton == Qt.MiddleButton:
+            self.camera_tool.on_mouse_move(event.position().toPoint(), mod)
             
         else:
             pass

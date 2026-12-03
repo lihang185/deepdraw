@@ -18,17 +18,17 @@ class TextureTool(TransactionTool):
 
     def face(self):
         face = self.view.model.GetActiveComponent().GetEntityById(self.face_id)
-        if not isinstance(face, core.CFace) or face.IsMarkedDeleted() or not has_texture(face):
+        if not isinstance(face, core.Face) or face.IsMarkedDeleted() or not has_texture(face):
             raise ValueError('所选面没有贴图，请重新选择')
         return face
 
     def matrix(self):
         coords = self.face().GetTextureCoords()
-        return coords.GetFrontTextureCoords() if coords is not None else core.CMatrix33.NewFromTranslate(0, 0)
+        return coords.GetFrontTextureCoords() if coords is not None else core.Matrix33.NewFromTranslate(0, 0)
 
     def set_matrix(self, matrix):
         # Replace the coordinates so both initially absent and existing UVs undo.
-        self.face().SetTextureCoords(core.CFaceTextureCoords.Load(matrix).AddToUndoManager())
+        self.face().SetTextureCoords(core.FaceTextureCoords.Load(matrix).AddToUndoManager())
 
 
 @interactive
@@ -56,7 +56,7 @@ class MoveTextureTool(TextureTool):
     def preview_move(self, point):
         self.view.mainWindow.editing.edit.require_operation()
         delta = point - self.start
-        self.set_matrix(self.initial.Multiply(core.CMatrix33.NewFromTranslate(delta.x, delta.y)))
+        self.set_matrix(self.initial.Multiply(core.Matrix33.NewFromTranslate(delta.x, delta.y)))
         self.refresh()
 
     def on_left_button_down(self, pos, mod):
@@ -78,4 +78,4 @@ class RotateTextureTool(TextureTool):
 
     @operation('贴图旋转')
     def rotate(self):
-        self.set_matrix(self.matrix().Multiply(core.CMatrix33.NewFromRotate(math.pi * .5)))
+        self.set_matrix(self.matrix().Multiply(core.Matrix33.NewFromRotate(math.pi * .5)))

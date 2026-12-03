@@ -23,8 +23,8 @@ class MoveTool(TransactionTool):
     def activate(self):
         self.cancel_preview()
         self.last_copy = None
-        self.input = core.CInputPointFinder(self.view.view_proxy)
-        self.snap_picker = core.CPickHelper(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
+        self.snap_picker = core.PickResolver(self.view.view_proxy)
         self.hover_point = None
         self.excluded = set()
         self.start_point = self.end_point = None
@@ -39,19 +39,19 @@ class MoveTool(TransactionTool):
     def begin_move(self, point):
         self.last_copy = None
         selected = self.selected()
-        sections = [e for e in selected if isinstance(e,core.CSectionPlane)]
+        sections = [e for e in selected if isinstance(e,core.SectionPlane)]
         if sections and len(selected)!=1:
             raise ValueError('请单独选择一个剖切面沿法向移动')
-        if any(not isinstance(e, (core.CComponentInstance, core.CEdge, core.CFace, core.CSectionPlane)) for e in selected):
+        if any(not isinstance(e, (core.ComponentInstance, core.Edge, core.Face, core.SectionPlane)) for e in selected):
             raise ValueError('移动支持组件、边、面和剖切面')
         self.section_axis = sections[0].plane.GetNormal().Normalized() if sections else None
         if sections:
             self.copy_mode = False
         self.source_ids=[e.GetID() for e in selected]
-        only_instances = all(isinstance(e, core.CComponentInstance) for e in selected)
+        only_instances = all(isinstance(e, core.ComponentInstance) for e in selected)
         self.begin_transaction('复制移动' if self.copy_mode else '移动',
                                transform_targets=(() if self.copy_mode else selected) if only_instances else None,
-                               local_geometry=all(not isinstance(e,core.CComponentInstance) for e in selected))
+                               local_geometry=all(not isinstance(e,core.ComponentInstance) for e in selected))
         if self.copy_mode:
             from editing.grouping import clone_entities
             selected,_=clone_entities(self.view.mainWindow.editing,selected,self.view.model.GetActiveComponent(),
@@ -67,12 +67,12 @@ class MoveTool(TransactionTool):
         vertices = {}
         self.targets = []
         for entity in selected:
-            if isinstance(entity, core.CComponentInstance):
+            if isinstance(entity, core.ComponentInstance):
                 self.targets.append((entity, entity.GetTransform()))
-            elif isinstance(entity,core.CSectionPlane):
+            elif isinstance(entity,core.SectionPlane):
                 self.targets.append((entity,entity.plane))
             else:
-                points = entity.EnumVertices() if isinstance(entity, core.CFace) else (entity.GetStartVertex(), entity.GetEndVertex())
+                points = entity.EnumVertices() if isinstance(entity, core.Face) else (entity.GetStartVertex(), entity.GetEndVertex())
                 for vertex in points:
                     vertices[vertex.GetID()] = vertex
         faces = {}
@@ -97,13 +97,13 @@ class MoveTool(TransactionTool):
         if axis is not None:
             delta = axis*delta.Dot(axis)
         self.end_point = self.start_point+delta
-        matrix = core.CMatrix()
+        matrix = core.Matrix()
         matrix.Translate(delta.x, delta.y, delta.z)
         for entity, initial in self.targets:
-            if isinstance(entity, core.CComponentInstance):
+            if isinstance(entity, core.ComponentInstance):
                 entity.SetTransform(matrix.Multiply(initial))
-            elif isinstance(entity,core.CSectionPlane):
-                entity.plane = core.CPlane.Load(initial.x,initial.y,initial.z,
+            elif isinstance(entity,core.SectionPlane):
+                entity.plane = core.Plane.Load(initial.x,initial.y,initial.z,
                                                 initial.w-initial.GetNormal().Dot(delta))
             else:
                 entity.SetPosition(initial + delta)
@@ -145,7 +145,7 @@ class MoveTool(TransactionTool):
         if any(e is None or e.IsMarkedDeleted() for e in sources):
             self.last_copy = None
             raise ValueError('原对象已失效，请重新完成移动复制')
-        delta = core.CVector3D(*offset)
+        delta = core.Vector3D(*offset)
         if delta.Length() <= core.EPS:
             raise ValueError('复制间距不能为零')
         from editing.grouping import clone_entities
@@ -154,7 +154,7 @@ class MoveTool(TransactionTool):
                 for i in range(1, count):
                     factor = i+1 if mode == 'x' else i/count
                     move = delta*factor
-                    matrix = core.CMatrix();matrix.Translate(move.x,move.y,move.z)
+                    matrix = core.Matrix();matrix.Translate(move.x,move.y,move.z)
                     clone_entities(dd, sources, parent, matrix)
         self.activate()
         self.view.setStatusBar('已完成 %d 个副本（不含原件）' % count)
@@ -162,7 +162,7 @@ class MoveTool(TransactionTool):
     def move_axis(self):
         if self.section_axis is not None:return self.section_axis
         if self.locked_axis is None:return None
-        return core.CVector3D(*{'X':(1,0,0),'Y':(0,1,0),'Z':(0,0,1)}[self.locked_axis])
+        return core.Vector3D(*{'X':(1,0,0),'Y':(0,1,0),'Z':(0,0,1)}[self.locked_axis])
 
     def on_axis_key(self,key):
         if self.section_axis is not None:
@@ -219,7 +219,7 @@ class MoveTool(TransactionTool):
         if self.transaction is not None:self.preview_point(point)
 
     def on_ctrl_press(self):
-        if any(isinstance(e,core.CSectionPlane) for e in self.view.model.GetSelection()):
+        if any(isinstance(e,core.SectionPlane) for e in self.view.model.GetSelection()):
             self.view.setStatusBar('剖切面仅沿法向移动，不进行移动复制')
             return
         mode=not self.copy_mode

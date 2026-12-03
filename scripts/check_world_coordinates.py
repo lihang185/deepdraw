@@ -18,7 +18,7 @@ app=QtWidgets.QApplication([]);h=EditorMainWindow();h.show();errors=[]
 
 def run():
  try:
-  dd=h.editing;v=h.view;model=v.model;V=core.CVector3D
+  dd=h.editing;v=h.view;model=v.model;V=core.Vector3D
   def surface(name,points,parent=None):
    obj=dd.build.component(name,parent=parent)
    edges=dd.build.polyline(points,target=obj.definition,closed=True)
@@ -28,7 +28,7 @@ def run():
    group=dd.build.component('scaled')
    child=surface('inside',[(0,0,0),(40,0,0),(40,30,0),(0,30,0)],group.definition)
    outside=surface('outside',[(-60,-60,35),(-15,-60,35),(-15,-20,35),(-60,-20,35)])
-   matrix=core.CMatrix();matrix.SetAxis(0,V(0,2,0));matrix.SetAxis(1,V(-3,0,0));matrix.SetAxis(2,V(0,0,4));matrix.SetRow(3,V(185,40,25))
+   matrix=core.Matrix();matrix.SetAxis(0,V(0,2,0));matrix.SetAxis(1,V(-3,0,0));matrix.SetAxis(2,V(0,0,4));matrix.SetRow(3,V(185,40,25))
    group.native.SetTransform(matrix);dd.edit.touch(group)
   v.camera.position=QtGui.QVector3D(260,-380,450);v.camera.target=QtGui.QVector3D(50,30,30);v.camera.up=QtGui.QVector3D(0,0,1);v.camera.compute()
   def state():return tuple(tuple(getattr(v.camera,n).toTuple()) for n in ('position','target','up'))
@@ -75,13 +75,13 @@ def run():
   debug_picker.MultiSelect(edge_x,edge_y,20,20,1)
   small_cross=list(debug_picker.GetSelected())
   print('SMALL_CROSS_ENTITIES',[(type(e).__name__,e.GetID()) for e in small_cross],flush=True)
-  assert any(isinstance(e,core.CEdge) for e in small_cross), 'Small crossing rectangle missed transformed edge'
+  assert any(isinstance(e,core.Edge) for e in small_cross), 'Small crossing rectangle missed transformed edge'
   assert all(e.GetParentComponent()==v.model.GetActiveComponent() for e in small_cross)
   debug_picker.MultiSelect(inside_pos.x(),inside_pos.y(),12,12,2)
-  assert not any(isinstance(e,core.CFace) for e in debug_picker.GetSelected()), 'Inside mode accepted a partially enclosed face'
+  assert not any(isinstance(e,core.Face) for e in debug_picker.GetSelected()), 'Inside mode accepted a partially enclosed face'
   print('MULTI_SELECT_SMALL_RECTANGLE_POSITION_AND_MODE_OK',flush=True)
   print('SCOPED_SINGLE_PICK_AND_BOTH_RECTANGLE_MODES_OK',flush=True)
-  finder=core.CInputPointFinder(v.view_proxy);finder.Reset();assert finder.Inference(pos.x(),pos.y(),None,None)
+  finder=core.InputSnapResolver(v.view_proxy);finder.Reset();assert finder.Inference(pos.x(),pos.y(),None,None)
   local=infer(v,finder,pos);actual=finder.Position();print('NATIVE_POSITION',actual.ToTuple(),flush=True)
   assert finder.snap_type==core.SnapType.face and (actual-point).Length()<2
   assert (to_world(v,local)-actual).Length()<1e-6
@@ -95,12 +95,12 @@ def run():
   captured=[];t.draw_rect_operation=lambda a,b:captured.extend(t.points(a,b));t.enterValue('10cm,12cm')
   assert abs(world_length(v,captured[1]-captured[0])-10)<1e-6
   assert abs(world_length(v,captured[3]-captured[0])-12)<1e-6
-  h.activate_tool(DrawCircleTool);t=v.active_tool;t.center=V();t.end_point=V(1,0,0);t.plane=core.CPlane(V(0,0,1),V());t.dir_s=V(1,0,0);t.dir_t=V(0,1,0)
+  h.activate_tool(DrawCircleTool);t=v.active_tool;t.center=V();t.end_point=V(1,0,0);t.plane=core.Plane(V(0,0,1),V());t.dir_s=V(1,0,0);t.dir_t=V(0,1,0)
   captured=[];t.commit=lambda:captured.extend(t.points());t.enterValue('10cm,24')
   assert all(abs(world_length(v,p)-10)<1e-6 for p in captured)
   from engine.tools.tool_draw_arc import DrawArcTool
   from engine.tools.tool_guide_line import GuideLineTool
-  h.activate_tool(DrawArcTool);t=v.active_tool;t.a=V();t.b=V(10,0,0);t.plane=core.CPlane(V(0,0,1),V());t.hover=V(5,5/3,0)
+  h.activate_tool(DrawArcTool);t=v.active_tool;t.a=V();t.b=V(10,0,0);t.plane=core.Plane(V(0,0,1),V());t.hover=V(5,5/3,0)
   assert abs(t.height()-5)<1e-6
   arc=[to_world(v,p) for p in t.arc_points(5)]
   a,b=to_world(v,t.a),to_world(v,t.b);direction=(b-a).Normalized()
@@ -108,7 +108,7 @@ def run():
   h.activate_tool(GuideLineTool);t=v.active_tool;t.snap_line=True;t.line_origin=V();t.end_point=V(0,1,0);t.line_dir=V(1,0,0)
   captured=[];t.create_guide_line=lambda p,d:captured.append(p);t.enterValue('10cm')
   assert abs(world_length(v,captured[0])-10)<1e-6
-  face=next(e for e in model.GetActiveComponent().EnumEntities() if isinstance(e,core.CFace))
+  face=next(e for e in model.GetActiveComponent().EnumEntities() if isinstance(e,core.Face))
   h.activate_tool(OffsetTool);t=v.active_tool;t.target_face=face;t.compute_offset(5)
   # Every new world vertex lies five cm from a pair of source supporting lines.
   world=[to_world(v,p) for p in t.offset_points]
@@ -140,6 +140,6 @@ def run():
   print('BASE_WORLD_PICK_RENDER_NUMERIC_LENGTH_LOCAL_AXES_OK',flush=True)
  except Exception:errors.append(traceback.format_exc())
  finally:h.cancel_tool();h.release_model();h.hide();app.quit()
-QtCore.QTimer.singleShot(1800,run);app.exec_()
+QtCore.QTimer.singleShot(1800,run);app.exec()
 for error in errors:print(error)
 sys.exit(bool(errors))

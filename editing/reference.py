@@ -22,9 +22,9 @@ def metadata(definition, prefix=PREFIX):
 
 
 def locked(entity):
-    if isinstance(entity, core.CComponentInstance):
+    if isinstance(entity, core.ComponentInstance):
         comp = entity.GetDefinition()
-    elif isinstance(entity, core.CComponent):
+    elif isinstance(entity, core.Component):
         comp = entity
     else:
         comp = entity.GetParentComponent()

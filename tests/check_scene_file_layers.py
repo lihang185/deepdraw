@@ -8,7 +8,7 @@ from engine import core, scenes, serialization, native_serialization
 
 models = []
 def new_model():
-    model = core.CModel()
+    model = core.Model()
     models.append(model)
     return model
 
@@ -22,7 +22,7 @@ try:
     source.Activate()
     core.set_active_model(source)
     for name in ('walls', 'furniture', 'empty'):
-        source.addLayer(core.CLayer.Load(name, False, None))
+        source.AddLayer(core.Layer.Load(name, False, None))
     layers = list(source.GetLayers())
     source.GetTopComponent().agent_hint = json.dumps({
         'unrelated': {'keep': True},

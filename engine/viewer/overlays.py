@@ -1,7 +1,7 @@
 """Editor overlays. Engine objects supply geometry/inference, never GL calls.
 
 These helpers preserve GL state; they are excluded from material and future
-shadow passes. Inference remains in CInputPointFinder, its presentation is here.
+shadow passes. Inference remains in InputSnapResolver, its presentation is here.
 """
 from engine.coordinates import inverse_matrix
 import numpy as np

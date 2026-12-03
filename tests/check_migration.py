@@ -2,7 +2,7 @@ import sys,tempfile,traceback
 from pathlib import Path
 from unittest.mock import patch
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
-from engine.qt import QtCore,QtGui,QtWidgets
+from engine.qt import QtCore,QtGui,QtWidgets,QOpenGLFramebufferObject
 from engine import core,model_files
 from app.main_window import EditorMainWindow
 from app.ui.load_progress_dialog import LoadProgressDialog
@@ -18,7 +18,7 @@ def run():
   w.load_file(out/'roundtrip.dim')
   with patch('app.main_window.LARGE_SCENE_BYTES',0),patch.object(LoadProgressDialog,'ask_initialize',lambda self:False):
    w.load_file(out/'roundtrip.dim')
-  temporary=core.CModel()
+  temporary=core.Model()
   try:model_files.save_sketchup_model(temporary,str(out/'native.dim'),native=True)
   finally:temporary.Release()
   w.load_file(out/'native.dim')
@@ -32,7 +32,7 @@ def run():
   w.fit_view()
   assert not w.model.HasError(), 'loaded model reports error'
   w.view.makeCurrent()
-  fbo=QtGui.QOpenGLFramebufferObject(w.view.width(), w.view.height(), QtGui.QOpenGLFramebufferObject.CombinedDepthStencil)
+  fbo=QOpenGLFramebufferObject(w.view.width(), w.view.height(), QOpenGLFramebufferObject.CombinedDepthStencil)
   assert fbo.bind()
   w.view.paint_off_screen();w.view.gl.glFinish()
   image=fbo.toImage();image.save(str(out/'capture.png'))
@@ -55,4 +55,4 @@ def run():
  except Exception:errors.append(traceback.format_exc());print(errors[-1],flush=True)
  finally:
   w.release_model();w.hide();app.quit()
-QtCore.QTimer.singleShot(1800,run);app.exec_();sys.exit(bool(errors))
+QtCore.QTimer.singleShot(1800,run);app.exec();sys.exit(bool(errors))

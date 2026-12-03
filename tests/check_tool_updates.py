@@ -14,13 +14,13 @@ from engine.tools.move_snap import vertex_at
 app=QtWidgets.QApplication([]);w=EditorMainWindow();w.show();errors=[]
 def run():
  try:
-  v=w.view;dd=w.editing;V=core.CVector3D
+  v=w.view;dd=w.editing;V=core.Vector3D
   with dd.edit.operation('fixture'):
    parent=dd.build.component('parent')
    child=dd.build.component('child',parent=parent.definition)
    edge=dd.build.line((0,0,0),(10,0,0),target=child.definition).native
-   m=core.CMatrix();m.Translate(30,40,20);child.native.SetTransform(m)
-   m=core.CMatrix();m.Scale3(2,2,2);m.Translate(100,80,0);parent.native.SetTransform(m)
+   m=core.Matrix();m.Translate(30,40,20);child.native.SetTransform(m)
+   m=core.Matrix();m.Scale3(2,2,2);m.Translate(100,80,0);parent.native.SetTransform(m)
   w.fit_view();v.ComputeCameraMatrix()
   class Picker:
    def Reset(self):pass
@@ -53,12 +53,12 @@ def run():
    start=time.perf_counter();tool.add_new_line();elapsed=time.perf_counter()-start
    assert any(c.local_geometry for c in changes)
    print('DRAW_LINE_COMMIT_SECONDS',round(elapsed,4),flush=True)
-   edge=next(e for e in w.model.GetActiveComponent().EnumEntities() if isinstance(e,core.CEdge) and (e.GetStartVertex().Pos()-V(1000000,0,0)).Length()<.01)
+   edge=next(e for e in w.model.GetActiveComponent().EnumEntities() if isinstance(e,core.Edge) and (e.GetStartVertex().Pos()-V(1000000,0,0)).Length()<.01)
    start=time.perf_counter();w.erase_entities([edge],'delete regression')
    print('DELETE_COMMIT_SECONDS',round(time.perf_counter()-start,4),flush=True)
   dd.edit.undo();dd.edit.redo()
   print('TOOL_LOCAL_UPDATES_UNDO_REDO_OK',flush=True)
  except Exception:errors.append(traceback.format_exc());print(errors[-1],flush=True)
  finally:w.release_model();w.hide();app.quit()
-QtCore.QTimer.singleShot(1200,run);app.exec_();sys.exit(bool(errors))
+QtCore.QTimer.singleShot(1200,run);app.exec();sys.exit(bool(errors))
 

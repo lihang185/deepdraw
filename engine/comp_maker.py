@@ -8,9 +8,9 @@ from engine import core
 class ComponentMaker:
     def __init__(self, entity_ls, model):
         self.model = model
-        self.factory = core.CEntityFactory(model)
+        self.factory = core.EntityFactory(model)
         self.entity_set = set(entity_ls)
-        if not self.entity_set or any(not isinstance(e, (core.CEdge, core.CFace, core.CComponentInstance, core.CGuideLine)) for e in self.entity_set):
+        if not self.entity_set or any(not isinstance(e, (core.Edge, core.Face, core.ComponentInstance, core.GuideLine)) for e in self.entity_set):
             raise ValueError('请选择可成组的边、面、组件或辅助线')
         self.mapping = {}
         self.curves = {}
@@ -18,12 +18,12 @@ class ComponentMaker:
     def create_comp_def(self, name):
         comp = self.factory.NewComponentDefinition()
         comp.name = name
-        self.model.addDefinition(comp)
+        self.model.AddDefinition(comp)
         return comp
 
     def separate_from(self):
-        faces = {e for e in self.entity_set if isinstance(e, core.CFace)}
-        edges = {e for e in self.entity_set if isinstance(e, core.CEdge)}
+        faces = {e for e in self.entity_set if isinstance(e, core.Face)}
+        edges = {e for e in self.entity_set if isinstance(e, core.Edge)}
         for face in faces:
             edges.update(face.EnumEdges())
         split = {edge for edge in edges if any(use.GetParentFace() not in faces for use in edge.EnumEdgeUse())}
@@ -57,7 +57,7 @@ class ComponentMaker:
                 edge.Record(True)
                 edge.DisconnectVertex(end)
                 edge.ConnectEndToVertex(self.copy_vert_map[end], False)
-        moved = moving | faces | {e for e in self.entity_set if isinstance(e, (core.CComponentInstance, core.CGuideLine))}
+        moved = moving | faces | {e for e in self.entity_set if isinstance(e, (core.ComponentInstance, core.GuideLine))}
         for entity in moved:
             self.mapping[entity.GetID()] = entity
             entity.GetParentComponent().RemoveEntity(entity)
@@ -85,10 +85,10 @@ class ComponentMaker:
                     curve.UpdateEdgeLink(remaining[0])
 
     def set_center_point(self, comp_def):
-        vertices = {v for e in self.entity_set if isinstance(e, core.CEdge)
+        vertices = {v for e in self.entity_set if isinstance(e, core.Edge)
                     for v in (e.GetStartVertex(), e.GetEndVertex())}
-        instances = [e for e in self.entity_set if isinstance(e, core.CComponentInstance)]
-        guides = [e for e in self.entity_set if isinstance(e, core.CGuideLine)]
+        instances = [e for e in self.entity_set if isinstance(e, core.ComponentInstance)]
+        guides = [e for e in self.entity_set if isinstance(e, core.GuideLine)]
         points = [v.Pos() for v in vertices] + [e.orig for e in guides]
         refreshed = set()
         def bounds(comp):
@@ -103,13 +103,13 @@ class ComponentMaker:
             return comp.GetBoundingBox()
         for instance in instances:
             box = bounds(instance.GetDefinition())
-            points.extend(instance.GetTransform().Transform(core.CVector3D(x,y,z))
+            points.extend(instance.GetTransform().Transform(core.Vector3D(x,y,z))
                           for x in (box.min_x, box.max_x) for y in (box.min_y, box.max_y)
                           for z in (box.min_z, box.max_z))
-        center = core.CVector3D((min(p.x for p in points)+max(p.x for p in points))/2,
-                               (min(p.y for p in points)+max(p.y for p in points))/2, 0) if points else core.CVector3D()
+        center = core.Vector3D((min(p.x for p in points)+max(p.x for p in points))/2,
+                               (min(p.y for p in points)+max(p.y for p in points))/2, 0) if points else core.Vector3D()
         self.center_point = center
-        faces = [e for e in self.entity_set if isinstance(e, core.CFace)]
+        faces = [e for e in self.entity_set if isinstance(e, core.Face)]
         uv_samples = {}
         for face in faces:
             coords = face.GetTextureCoords()
@@ -118,7 +118,7 @@ class ComponentMaker:
                 samples = []
                 for vertex in face.EnumVertices():
                     point = vertex.Pos(); local = projection.Transform(point)
-                    uv = coords.GetFrontTextureCoords().Reversed().Transform(core.CVector3D(local.x, local.y, 1))
+                    uv = coords.GetFrontTextureCoords().Reversed().Transform(core.Vector3D(local.x, local.y, 1))
                     samples.append((point-center, uv))
                 uv_samples[face] = samples
         for vertex in vertices:
@@ -141,13 +141,13 @@ class ComponentMaker:
                 fitted, _, rank, _ = np.linalg.lstsq(np.asarray(source), np.asarray(values), rcond=None)
                 if rank < 3:
                     raise ValueError('Cannot preserve UVs on a degenerate face')
-                matrix = core.CMatrix33.Load(np.linalg.inv(fitted).ravel().tolist())
-                face.SetTextureCoords(core.CFaceTextureCoords.Load(matrix).AddToUndoManager())
+                matrix = core.Matrix33.Load(np.linalg.inv(fitted).ravel().tolist())
+                face.SetTextureCoords(core.FaceTextureCoords.Load(matrix).AddToUndoManager())
 
     def make_instance(self, comp_def):
         instance = self.factory.NewComponentInstance()
         instance.SetDefinition(comp_def)
         instance.is_group = True
-        matrix = core.CMatrix(); matrix.SetRow(3, self.center_point)
+        matrix = core.Matrix(); matrix.SetRow(3, self.center_point)
         instance.SetTransform(matrix)
         return instance

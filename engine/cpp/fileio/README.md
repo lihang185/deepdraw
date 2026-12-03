@@ -17,21 +17,21 @@ library. The bridge uses public getters/Load functions; private engine sources
 remain in the offline engine project. The engine must use compatible MSVC STL/CRT
 settings. The DLL does not import the engine, so there is no circular DLL import.
 
-`CModelNativeFile.cpp` already contains the two CModel method bodies below. Add
+`CModelNativeFile.cpp` already contains the two Model method bodies below. Add
 it to the engine project after adding their declarations; do not also paste the
 same bodies into another source file. This file needs the private `model.h` and
 is deliberately not compiled by the independent DLL project.
 
-Example saving entry in CModel (adjust the method declaration to your conventions):
+Example saving entry in Model (adjust the method declaration to your conventions):
 
 ```cpp
-ddfile::Status CModel::SaveNativeFile(const wchar_t* path, ddfile::Error* error)
+ddfile::Status Model::SaveNativeFile(const wchar_t* path, ddfile::Error* error)
 {
     return ddfile::SaveNative(reinterpret_cast<CModelPublic*>(this), path, error);
 }
 ```
 
-Add these declarations to CModel (include NativeSceneBridge.h or forward-declare
+Add these declarations to Model (include NativeSceneBridge.h or forward-declare
 the ddfile status/error types):
 
 ```cpp
@@ -42,18 +42,18 @@ ddfile::Status ReadNativeFile(const wchar_t* path, ddfile::Error* error);
 Corresponding read entry:
 
 ```cpp
-ddfile::Status CModel::ReadNativeFile(const wchar_t* path, ddfile::Error* error)
+ddfile::Status Model::ReadNativeFile(const wchar_t* path, ddfile::Error* error)
 {
     std::unique_ptr<ddfile::NativeLoadedData> loaded;
     auto status = ddfile::ReadNative(path, loaded, error);
     if (status != ddfile::Status::Ok) return status;
-    LoadData(reinterpret_cast<CModelData*>(loaded->GetData()));
+    LoadData(reinterpret_cast<ModelData*>(loaded->GetData()));
     loaded->TransferOwnership();
     return ddfile::Status::Ok;
 }
 ```
 
-Prefer reading into a NEW temporary CModel, then publishing it through the
+Prefer reading into a NEW temporary Model, then publishing it through the
 client's existing model-replacement lifecycle. Parsing/construction failures never
 touch the current model. The final engine LoadData must finish ownership adoption
 without throwing after a partial transfer; this private engine behavior cannot be
@@ -61,15 +61,15 @@ verified here. If LoadData can partially adopt and throw, its engine-side except
 contract must be fixed before using this entry in production.
 
 The materializer first loads empty definition shells, then geometry and instances,
-then AddEntity, named sets and CModel::Load -> CModelData. Forward references work
+then AddEntity, named sets and Model::Load -> ModelData. Forward references work
 without recursion or dependence on registry ordering. Bounds are invalidated once
 per loaded definition. All creation goes through the existing native Load methods.
 
 The NativeLoadedData holder follows the supplied engine ownership contract:
-unattached entities use DeleteThis; components use Release; CModelData is a
+unattached entities use DeleteThis; components use Release; ModelData is a
 caller-owned container. On successful LoadData, TransferOwnership disarms entity
 cleanup but still deletes the container. This replaces Python wrapper cleanup in
-the fully native path. Confirm that CModelData's destructor does not separately
+the fully native path. Confirm that ModelData's destructor does not separately
 delete the entity graph before adoption; entity cleanup is the holder's job.
 
 The lower-level DDFileRead/Release record API is also available. Do not delete a
@@ -90,7 +90,7 @@ continues to work. Route by magic/version, never try to unpickle this payload.
 - Unused registered definitions/materials are retained.
 
 Version 2 adds registered layers (including empty layers), edge/face/instance layer
-references, CCurve and CArcCurve with shared edge references and complete arc data.
+references, Curve and ArcCurve with shared edge references and complete arc data.
 Guides and section planes still fail saving before touching the destination.
 Python scene metadata handling now converts visibility IDs to layer indices under
 saved_scenes_file_v1 and restores runtime IDs after loading. Save through
@@ -151,7 +151,7 @@ ship the new deepdraw_fileio.dll beside that engine. Do NOT replace the file DLL
 beside an older engine: its STL record layout is incompatible. New bridge code
 checks DDFileApiVersion before exchanging records. Existing Python bindings for
 SaveNativeFile / ReadNativeFile do not change. Model assembly calls
-CModelData::Load(materials, layers, definitions, top).
+ModelData::Load(materials, layers, definitions, top).
 
 The reader accepts only native v2. Native v1 is rejected; reconvert old models.
 Python pickle save routing remains unchanged. Native component insertion is

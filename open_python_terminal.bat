@@ -13,8 +13,8 @@ if exist "%~dp0.venv\Scripts\activate.bat" (
     call "%~dp0.venv\Scripts\activate.bat"
 ) else if exist "%~dp0venv\Scripts\activate.bat" (
     call "%~dp0venv\Scripts\activate.bat"
-) else if exist "C:\python\Python38\python.exe" (
-    set "PATH=C:\python\Python38;C:\python\Python38\Scripts;%PATH%"
+) else if exist "C:\python\Python312\python.exe" (
+    set "PATH=C:\python\Python312;C:\python\Python312\Scripts;%PATH%"
 )
 
 echo.

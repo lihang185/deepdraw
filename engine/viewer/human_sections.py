@@ -27,13 +27,13 @@ def boundaries(pipeline, sections):
     if cached is not None and cached[0] == key:
         return cached[1]
     chunks = [[] for _ in equations]
-    for node in pipeline.RecursiveRnumInstance(None,model.GetTopComponent(),core.CMatrix(),None):
+    for node in pipeline.RecursiveRnumInstance(None,model.GetTopComponent(),core.Matrix(),None):
         if node.comp.GetNumFaces() == 0:
             continue
         transform = affine(node.matrix)
         vertices = []
         for face in node.comp.EnumEntities():
-            if not isinstance(face,core.CFace) or not visible_entity(face):
+            if not isinstance(face,core.Face) or not visible_entity(face):
                 continue
             mesh = core.TriangleMesh()
             face.ComputeMesh(mesh)

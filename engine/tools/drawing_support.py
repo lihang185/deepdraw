@@ -10,17 +10,17 @@ EXACT=(core.SnapType.vertex,core.SnapType.edge_center,core.SnapType.intersection
 
 def faces_at(finder):
     entity=finder.snap_to
-    if isinstance(entity,core.CFace): return [entity]
+    if isinstance(entity,core.Face): return [entity]
     edges=[]
-    if isinstance(entity,core.CEdge): edges=[entity]
-    elif isinstance(entity,core.CVertex): edges=list(entity.EnumEdges())
+    if isinstance(entity,core.Edge): edges=[entity]
+    elif isinstance(entity,core.Vertex): edges=list(entity.EnumEdges())
     faces={u.GetParentFace().GetID():u.GetParentFace() for e in edges for u in e.EnumEdgeUse()}
     return list(faces.values())
 
 def basis(plane):
     normal=plane.GetNormal().Normalized()
     # Keep familiar X/Y dimensions on horizontal faces, X/Z on walls.
-    seed=core.CVector3D(1,0,0) if abs(normal.x)<.9 else core.CVector3D(0,1,0)
+    seed=core.Vector3D(1,0,0) if abs(normal.x)<.9 else core.Vector3D(0,1,0)
     s=(seed-normal*seed.Dot(normal)).Normalized()
     return s,normal.Cross(s).Normalized()
 
@@ -28,8 +28,8 @@ def plane_at(view,finder,point,pos):
     hit = finder.pick_helper.PickedFace()
     if hit is not None:
         plane = local_plane(view, finder.pick_helper.GetFacePlane())
-        return core.CPlane(plane.GetNormal(),point)
-    return core.CPlane(core.CVector3D(0,0,1),point)
+        return core.Plane(plane.GetNormal(),point)
+    return core.Plane(core.Vector3D(0,0,1),point)
 
 
 def infer(view,finder,pos,origin=None,plane=None,refs=(),entity_filter=None):
@@ -56,8 +56,8 @@ def infer(view,finder,pos,origin=None,plane=None,refs=(),entity_filter=None):
         return point
     if finder.snap_type==core.SnapType.last_point_axis and origin is not None:
         delta=point-origin
-        return origin+core.CVector3D(*(snap_integer(v) for v in delta.ToTuple()))
-    return core.CVector3D(*(snap_integer(v) for v in point.ToTuple()))
+        return origin+core.Vector3D(*(snap_integer(v) for v in delta.ToTuple()))
+    return core.Vector3D(*(snap_integer(v) for v in point.ToTuple()))
 
 def draw_path(gl,points,closed=False,color=(.15,.25,.8)):
     if len(points)<2:return
@@ -73,7 +73,7 @@ def commit_path(tool,points,closed=False,curve=False):
     comp=tool.view.model.GetActiveComponent()
     edges=[comp.AddLine(a,b) for a,b in pairs]
     if curve:
-        native_curve=core.CEntityFactory(tool.view.model).NewCurve()
+        native_curve=core.EntityFactory(tool.view.model).NewCurve()
         native_curve.SetParentComponent(comp)
         for edge in edges:edge.SetCurve(native_curve)
         native_curve.UpdateEdgeLink(edges[0])

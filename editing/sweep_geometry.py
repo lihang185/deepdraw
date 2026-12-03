@@ -1,4 +1,4 @@
-"""Planar miter sweeps, independent of the native engine (Python 3.8)."""
+"""Planar miter sweeps, independent of the native engine (Python 3.12)."""
 import math
 
 EPS = 0.001

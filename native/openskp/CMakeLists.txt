@@ -3,7 +3,7 @@ project(BaseOpenSkp LANGUAGES C CXX)
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Base OpenSKP requires Windows x64")
 endif()
-find_package(Python 3.8 EXACT REQUIRED COMPONENTS Interpreter Development.Module)
+find_package(Python 3.12 EXACT REQUIRED COMPONENTS Interpreter Development.Module)
 execute_process(COMMAND "${Python_EXECUTABLE}" -m pybind11 --cmakedir
   OUTPUT_VARIABLE pybind11_DIR OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 find_package(pybind11 CONFIG REQUIRED)

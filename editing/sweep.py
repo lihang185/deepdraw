@@ -20,21 +20,21 @@ class Sweeps:
     def chain(self, target, reverse=False):
         """Snapshot one edge chain in its container's local coordinates."""
         entities = self.s.unwrap(target)
-        if len(entities)==1 and isinstance(entities[0],core.CComponentInstance):
+        if len(entities)==1 and isinstance(entities[0],core.ComponentInstance):
             inst=entities[0]
             points,closed=self.chain(self.s.wrap(inst.GetDefinition()))
             matrix=inst.GetTransform()
-            points=[matrix.Transform(core.CVector3D(*p)) for p in points]
+            points=[matrix.Transform(core.Vector3D(*p)) for p in points]
             points=[(p.x,p.y,p.z) for p in points]
             return (list(reversed(points)) if reverse else points),closed
-        if len(entities)==1 and isinstance(entities[0],core.CComponent):
+        if len(entities)==1 and isinstance(entities[0],core.Component):
             entities=list(entities[0].EnumEntities())
-            entities=[e for e in entities if isinstance(e,core.CEdge)]
-        if len(entities)==1 and isinstance(entities[0],core.CFace):
+            entities=[e for e in entities if isinstance(e,core.Edge)]
+        if len(entities)==1 and isinstance(entities[0],core.Face):
             face=entities[0]
             if face.GetNumLoops()!=1: raise ValueError('Choose a single loop, not a face with holes')
             entities=[eu.GetEdge() for eu in face.GetOuterLoop().EnumEdgeUse()]
-        if any(not isinstance(e,core.CEdge) for e in entities): raise TypeError('Expected one edge chain')
+        if any(not isinstance(e,core.Edge) for e in entities): raise TypeError('Expected one edge chain')
         if len({e.GetParentComponent().GetID() for e in entities})>1:
             raise ValueError('Path edges must belong to one container')
         segments=[]
@@ -54,16 +54,16 @@ class Sweeps:
         if any(abs(geo.dot(geo.sub(p,origin),normal))>geo.EPS for p in points):
             raise ValueError('Profile contour is outside the specified plane')
         entities = self.s.unwrap(target)
-        while len(entities)==1 and isinstance(entities[0],core.CComponentInstance):
+        while len(entities)==1 and isinstance(entities[0],core.ComponentInstance):
             entities=[entities[0].GetDefinition()]
         local, _ = self.chain([self.s.wrap(e) for e in entities])
-        if len(entities)==1 and isinstance(entities[0],core.CComponent):
+        if len(entities)==1 and isinstance(entities[0],core.Component):
             entities=list(entities[0].EnumEntities())
-        elif len(entities)==1 and isinstance(entities[0],core.CFace):
+        elif len(entities)==1 and isinstance(entities[0],core.Face):
             entities=[eu.GetEdge() for eu in entities[0].GetOuterLoop().EnumEdgeUse()]
         labels={}
         for edge in entities:
-            if isinstance(edge,core.CEdge):
+            if isinstance(edge,core.Edge):
                 ends=[v.p for v in (edge.GetStartVertex(),edge.GetEndVertex())]
                 key=frozenset((p.x,p.y,p.z) for p in ends)
                 curve=edge.GetCurve()
@@ -101,8 +101,8 @@ class Sweeps:
     def _build(self,name,plan,parent):
         obj=self.s.build.component(name,PREFIX+json.dumps(plan['recipe'],ensure_ascii=False),parent)
         comp=obj.definition
-        factory=core.CEntityFactory(self.s.model)
-        vertices=[factory.NewVertex(core.CVector3D(*p)) for p in plan['vertices']]
+        factory=core.EntityFactory(self.s.model)
+        vertices=[factory.NewVertex(core.Vector3D(*p)) for p in plan['vertices']]
         edges={}; native_faces=[]
         for indices in plan['faces']:
             face=factory.NewFace();loop=factory.NewLoop()

@@ -16,7 +16,7 @@ from engine import core
 from .render_pipeline import RenderPipeline
 
 def q2c(d):
-    return core.CVector3D(d.x(), d.y(), d.z())
+    return core.Vector3D(d.x(), d.y(), d.z())
 from engine.tools.tool_camera import CameraTool
 
 class ModeEnum:
@@ -26,8 +26,8 @@ class ModeEnum:
 
 def toQtMatrix2(m):
     # Evaluate the native mapping, including scale stored separately from rows.
-    origin = m.Transform(core.CVector3D(0, 0, 0))
-    axes = [m.Transform(core.CVector3D(*xyz)) - origin
+    origin = m.Transform(core.Vector3D(0, 0, 0))
+    axes = [m.Transform(core.Vector3D(*xyz)) - origin
             for xyz in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
     out = [value for attr in ('x', 'y', 'z')
            for value in [getattr(axis, attr) for axis in axes] + [getattr(origin, attr)]]
@@ -103,7 +103,7 @@ class SuCamera:
     
     def GetTarget(self):
         p = self.target
-        return core.CVector3D(p.x(), p.y(), p.z())
+        return core.Vector3D(p.x(), p.y(), p.z())
         
 #class IViewObserver:
 #    def onViewChanged(view):
@@ -117,7 +117,7 @@ class IViewProxy(core.IView):
     
     def ComputeCameraRay(self, x, y):
         orig, dir, end = self.view.ComputeCameraRay(x, y)
-        return core.CStraightLine(orig, dir)
+        return core.StraightLine(orig, dir)
         
     def ComputeHightAtRayDepth(self, z):
         return self.view.ComputeHightAtRayDepth(z)
@@ -625,7 +625,7 @@ class View3D(QOpenGLWidget):
         
     def ComputePickRay(self, x, y):
         ray_start, ray_dir, ray_end = self.ComputeCameraRay(x, y)
-        return core.CStraightLine(ray_start, ray_dir)
+        return core.StraightLine(ray_start, ray_dir)
 
     def ComputeCameraRay(self, x, y):
         # Use the same FOV and current camera as rendering, including portrait views.
@@ -642,7 +642,7 @@ class View3D(QOpenGLWidget):
 
     def ComputeCameraRay2(self, x, y):   
         orig, dir, end = self.ComputeCameraRay(x, y)
-        return core.CStraightLine(orig, dir)
+        return core.StraightLine(orig, dir)
     
     def CheckValidityMessage(self):
         model = self.model
@@ -675,7 +675,7 @@ class View3D(QOpenGLWidget):
         if self.pressButton == Qt.LeftButton:
             if self.model and not self.model.HasError():
                 if self.active_tool:
-                    self.active_tool.on_left_button_down(event.pos(), mod)
+                    self.active_tool.on_left_button_down(event.position().toPoint(), mod)
                     
                     #====================
                     # Error Check
@@ -683,7 +683,7 @@ class View3D(QOpenGLWidget):
                     self.CheckValidityMessage()
 
         elif self.pressButton == Qt.MiddleButton:
-            self.camera_tool.on_left_button_down(event.pos(), mod)
+            self.camera_tool.on_left_button_down(event.position().toPoint(), mod)
             
         elif self.pressButton == Qt.RightButton:
             pass
@@ -702,7 +702,7 @@ class View3D(QOpenGLWidget):
         entities = [entity for entity in self.model.GetSelection() if not entity.IsMarkedDeleted()]
         menu = ViewContextMenu(self, entities)
         try:
-            menu.exec_(event.globalPos())
+            menu.exec(event.globalPosition().toPoint())
         finally:
             menu.deleteLater()
         event.accept()
@@ -717,7 +717,7 @@ class View3D(QOpenGLWidget):
                 and hasattr(self.active_tool, 'on_left_button_double_click')):
             self.pressButton = Qt.NoButton
             try:
-                self.active_tool.on_left_button_double_click(event.pos(), event.modifiers())
+                self.active_tool.on_left_button_double_click(event.position().toPoint(), event.modifiers())
             except Exception as error:
                 self.setStatusBar(str(error))
             event.accept()
@@ -736,7 +736,7 @@ class View3D(QOpenGLWidget):
         if event.button() == Qt.LeftButton:
             if self.model and not self.model.HasError():
                 if self.active_tool:
-                    self.active_tool.on_left_button_up(event.pos())
+                    self.active_tool.on_left_button_up(event.position().toPoint())
                 
                     #====================
                     # Error Check
@@ -744,7 +744,7 @@ class View3D(QOpenGLWidget):
                     self.CheckValidityMessage()
 
         elif event.button() == Qt.MiddleButton:
-            self.camera_tool.on_left_button_up(event.pos())
+            self.camera_tool.on_left_button_up(event.position().toPoint())
             
         elif event.button() == Qt.RightButton:
             pass
@@ -763,14 +763,14 @@ class View3D(QOpenGLWidget):
         if self.pressButton == Qt.LeftButton:
             if self.model and not self.model.HasError():
                 if self.active_tool:
-                    self.active_tool.on_mouse_move(event.pos(), mod)
+                    self.active_tool.on_mouse_move(event.position().toPoint(), mod)
             
         elif self.pressButton == Qt.MiddleButton:
-            self.camera_tool.on_mouse_move(event.pos(), mod)
+            self.camera_tool.on_mouse_move(event.position().toPoint(), mod)
             
         elif self.active_tool and getattr(self.active_tool, 'wants_hover', False):
             if self.model and not self.model.HasError():
-                self.active_tool.on_mouse_move(event.pos(), mod)
+                self.active_tool.on_mouse_move(event.position().toPoint(), mod)
         else:
             pass
         
@@ -779,7 +779,7 @@ class View3D(QOpenGLWidget):
 
     @human_callback
     def wheelEvent(self, event):
-        point = event.position().toPoint() if hasattr(event, 'position') else event.pos()
+        point = event.position().toPoint()
         delta = event.angleDelta().y()
         
         tool = self.active_tool if self.camera_tool_active() else self.camera_tool

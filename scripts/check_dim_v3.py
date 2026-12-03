@@ -23,13 +23,13 @@ def expect_error(function, error=Exception):
 
 
 def main():
-    from PySide2.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication
     app=QApplication([])
     from engine import core, model_files, serialization as codec
-    core.CModel.InitSystem()
+    core.Model.InitSystem()
     with tempfile.TemporaryDirectory(prefix='deepdraw-dim-v3-') as temp:
         path=Path(temp)/'test.dim'
-        model=core.CModel()
+        model=core.Model()
         try:
             original_top=model.GetTopComponent().GetID()
             payload=pickle.dumps(None,protocol=4)
@@ -43,12 +43,12 @@ def main():
                 for reader in (model_files.load_sketchup_model,model_files.load_sketchup_model_as_component):
                     expect_error(lambda: reader(model,str(path)),DimFormatError)
                 assert model.GetTopComponent().GetID()==original_top,name
-                assert model.getNumDefinition()==0,name
+                assert model.GetNumDefinition()==0,name
             # Even a v3 envelope cannot disguise a v2/missing/unknown model record.
             class Record:
                 def __init__(self,version):self.version=version
                 def __reduce__(self):
-                    return codec.load_CModel,({'version':self.version,'materials':[],
+                    return codec.load_Model,({'version':self.version,'materials':[],
                         'definitions':[],'top_component':{}},)
             for version in (None,0,1,2,4,'3',True):
                 path.write_bytes(envelope(pickle.dumps(Record(version),protocol=4)))

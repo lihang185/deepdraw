@@ -3,8 +3,8 @@ from engine import core
 from .reference import locked
 
 def clone_entities(dd, entities, target, matrix=None, material=None, touch_target=True):
-    factory=core.CEntityFactory(dd.model)
-    matrix=matrix or core.CMatrix()
+    factory=core.EntityFactory(dd.model)
+    matrix=matrix or core.Matrix()
     vertices={};edges={};created=[];mapping={};curves={}
     def vertex(v):
         if v.GetID() not in vertices:
@@ -20,8 +20,8 @@ def clone_entities(dd, entities, target, matrix=None, material=None, touch_targe
                 curves.setdefault(curve.GetID(),[]).append(new)
         return edges[e.GetID()]
     for e in entities:
-        if isinstance(e,core.CEdge):edge(e)
-        elif isinstance(e,core.CFace):
+        if isinstance(e,core.Edge):edge(e)
+        elif isinstance(e,core.Face):
             new=factory.NewFace()
             for loop in e.EnumLoops():
                 copied=factory.NewLoop();copied.SetIsOuterLoop(loop.IsOuterLoop())
@@ -46,25 +46,25 @@ def clone_entities(dd, entities, target, matrix=None, material=None, touch_targe
                 source=[];uvs=[]
                 for point in points:
                     old=old_projection.Transform(point);local=new_projection.Transform(matrix.Transform(point))
-                    uv=coords.GetFrontTextureCoords().Reversed().Transform(core.CVector3D(old.x,old.y,1))
+                    uv=coords.GetFrontTextureCoords().Reversed().Transform(core.Vector3D(old.x,old.y,1))
                     source.append([local.x,local.y,1]);uvs.append(uv.ToTuple())
                 values,_,rank,_=np.linalg.lstsq(np.asarray(source),np.asarray(uvs),rcond=None)
                 if rank<3:raise ValueError('Cannot preserve UVs on a degenerate face')
-                uv=core.CMatrix33.Load(np.linalg.inv(values).ravel().tolist())
-                new.SetTextureCoords(core.CFaceTextureCoords.Load(uv).AddToUndoManager())
+                uv=core.Matrix33.Load(np.linalg.inv(values).ravel().tolist())
+                new.SetTextureCoords(core.FaceTextureCoords.Load(uv).AddToUndoManager())
             created.append(new);mapping[e.GetID()]=new
-        elif isinstance(e,core.CComponentInstance):
+        elif isinstance(e,core.ComponentInstance):
             new=factory.NewComponentInstance()
             new.SetDefinition(clone_group_definition(dd,e.GetDefinition()) if e.is_group else e.GetDefinition())
-            original=e.GetTransform();composed=core.CMatrix()
-            origin=matrix.Transform(original.Transform(core.CVector3D(0,0,0)))
-            for axis,point in enumerate((core.CVector3D(1,0,0),core.CVector3D(0,1,0),core.CVector3D(0,0,1))):
+            original=e.GetTransform();composed=core.Matrix()
+            origin=matrix.Transform(original.Transform(core.Vector3D(0,0,0)))
+            for axis,point in enumerate((core.Vector3D(1,0,0),core.Vector3D(0,1,0),core.Vector3D(0,0,1))):
                 composed.SetAxis(axis,matrix.Transform(original.Transform(point))-origin)
             composed.SetRow(3,origin)
             new.SetTransform(composed);new.SetMaterial(e.GetMaterial() or material)
             new.name=e.name;new.is_group=e.is_group;new.is_image=e.is_image;new.SetHide(e.IsHide())
             target.AddEntity(new);created.append(new);mapping[e.GetID()]=new
-        elif isinstance(e,core.CGuideLine):
+        elif isinstance(e,core.GuideLine):
             new=factory.NewGuideLine();new.orig=matrix.Transform(e.orig)
             new.dir=(matrix.Transform(e.orig+e.dir)-new.orig).Normalized();new.SetHide(e.IsHide())
             target.AddEntity(new);created.append(new);mapping[e.GetID()]=new
@@ -81,7 +81,7 @@ def selected(dd,target=None):
     items=list(dd.model.GetSelection()) if target is None else list(dd.unwrap(target))
     if not items or any(e.IsMarkedDeleted() or e.GetParentComponent()!=parent for e in items):
         raise ValueError('请先选择当前编辑层的对象')
-    if locked(parent) or any(isinstance(e,core.CComponentInstance) and locked(e.GetDefinition()) for e in items):
+    if locked(parent) or any(isinstance(e,core.ComponentInstance) and locked(e.GetDefinition()) for e in items):
         raise ValueError('不能修改锁定参照图')
     return parent,items
 
@@ -112,7 +112,7 @@ def group(dd,target=None,name='Group'):
 
 def explode(dd,target=None):
     parent,items=selected(dd,target)
-    if any(not isinstance(e,core.CComponentInstance) for e in items):
+    if any(not isinstance(e,core.ComponentInstance) for e in items):
         raise ValueError('解组请仅选择组或组件')
     result=[]
     dd.model.ClearSelection()
@@ -129,7 +129,7 @@ def explode(dd,target=None):
                 dd.scene.name(key,[dd.wrap(e) for e in members],parent_wrapper)
         inst.Erase(parent);result.extend(copied)
     # Weld with existing parent geometry and find/split faces.
-    geometry=[e for e in result if isinstance(e,(core.CEdge,core.CFace))]
+    geometry=[e for e in result if isinstance(e,(core.Edge,core.Face))]
     if geometry:parent.CheckModel(geometry,None)
     dd.model.ClearSelection()
     #dd.model.SetSelection([e for e in result if not e.IsMarkedDeleted()])
@@ -138,8 +138,8 @@ def explode(dd,target=None):
 
 def clone_group_definition(dd, source):
     """Copy group contents; nested groups own copies, ordinary components stay linked."""
-    target=core.CEntityFactory(dd.model).NewComponentDefinition()
-    dd.model.addDefinition(target)
+    target=core.EntityFactory(dd.model).NewComponentDefinition()
+    dd.model.AddDefinition(target)
     for field in ('name','description','agent_hint','is_dynamic_comp','dynamic_comp'):
         setattr(target,field,getattr(source,field))
     target.file_path=''  # A private group copy is not an imported library definition.

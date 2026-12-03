@@ -1,3 +1,5 @@
+> 当前源码目标：Python 3.12 x64 + PySide6。UI 与原生 cp312 引擎已部署；基础版回归通过，AI/Demo 完整交互仍需联调。见 [迁移说明](docs/qt6-migration.md)。
+
 # DeepDraw 引擎
 
 [中文](README.md) | [English](README_en.md)
@@ -32,10 +34,10 @@ DeepDraw 是一款 SketchUp 的替代产品，也是一款中国产的轻量化�
 
 ## 启动
 
-双击 `start_base.cmd`，或使用配置好的 Python 3.8 运行：
+双击 `start_base.cmd`，或使用配置好的 Python 3.12 运行：
 
 ```console
-C:\python\Python38\python.exe editor.py
+C:\python\Python312\python.exe editor.py
 ```
 
 `editor.py` 是唯一启动入口；也保留为 Eric IDE 的启动文件。`DEEPDRAW_BASE_PYTHON` 可以指定解释器。依赖见 `requirements_base.txt`。
@@ -50,10 +52,10 @@ C:\python\Python38\python.exe editor.py
 | `engine/` | 原生绑定、DAI 编解码、几何工具及渲染 |
 | `engine/tools/` | 当前使用的人工交互工具，每种工具仅保留一份实现 |
 | `engine/viewer/` | 视图区、相机、剖切、标注显示和阴影 |
-| `engine/native/cp38/` | 配套的原生几何和渲染二进制 |
+| `engine/native/cp312/` | 配套的原生几何和渲染二进制 |
 | `assets/` | 基础版图标与 Qt 资源清单 |
 | `data/` | 现有模型、材质及素材数据；整理过程不修改这些文件 |
-| `importers/openskp/` | OpenSKP 独立导入进程、材质烘焙和 CPython 3.8 绑定，不依赖 SketchUp SDK |
+| `importers/openskp/` | OpenSKP 独立导入进程、材质烘焙和 CPython 3.12 绑定，不依赖 SketchUp SDK |
 | `native/openskp/` | OpenSKP 绑定、CMake 配置及无 SDK 回归检查 |
 | `plugins/` | 兼容当前基础版的扩展入口；废弃旧插件已删除 |
 | `scripts/` | 开发工具 |
@@ -64,16 +66,16 @@ C:\python\Python38\python.exe editor.py
 
 ## 环境部署
 
-目前仅支持 **Windows 下的 CPython 3.8 64 位（x64）**。项目自带的原生扩展与 Python 3.8 x64 配套，不支持其他 Python 版本或 32 位解释器。
+目前仅支持 **Windows 下的 CPython 3.12 64 位（x64）**。项目自带的原生扩展与 Python 3.12 x64 配套，不支持其他 Python 版本或 32 位解释器。
 
-1. 安装 Python 3.8 64 位，建议安装到 `C:\python\Python38`。
+1. 安装 Python 3.12 64 位，建议安装到 `C:\python\Python312`。
 2. 在项目根目录执行以下命令，安装运行依赖：
 
    ```console
-   C:\python\Python38\python.exe -m pip install -r requirements_base.txt
+   C:\python\Python312\python.exe -m pip install -r requirements_base.txt
    ```
 
-   运行依赖包括 PySide2、PyOpenGL、NumPy 和 Pillow，版本要求见 `requirements_base.txt`。
+   运行依赖包括 PySide6、PyOpenGL、NumPy 和 Pillow，版本要求见 `requirements_base.txt`。
 
-3. 保留项目自带的 `engine/native/cp38/` 和 `importers/openskp/` 中的原生扩展及配套 DLL。
-4. 双击 `start_base.cmd` 启动程序。如果 Python 安装在其他位置，可将环境变量 `DEEPDRAW_BASE_PYTHON` 设置为该 Python 3.8 64 位解释器的完整路径。
+3. 保留项目自带的 `engine/native/cp312/` 和 `importers/openskp/` 中的原生扩展及配套 DLL。
+4. 双击 `start_base.cmd` 启动程序。如果 Python 安装在其他位置，可将环境变量 `DEEPDRAW_BASE_PYTHON` 设置为该 Python 3.12 64 位解释器的完整路径。

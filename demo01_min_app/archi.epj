@@ -2,7 +2,7 @@
   "header": {
     "comment": "eric project file for project archi",
     "copyright": "Copyright (C) 2026 , ",
-    "saved": "2026-09-23, 03:09:19"
+    "saved": "2026-12-02, 11:04:36"
   },
   "project": {
     "AUTHOR": "",
@@ -59,7 +59,7 @@
     "OTHERTOOLSPARMS": {},
     "PACKAGERSPARMS": {},
     "PROGLANGUAGE": "Python3",
-    "PROJECTTYPE": "PySide2",
+    "PROJECTTYPE": "PySide6",
     "PROJECTTYPESPECIFICDATA": {},
     "PROTOCOLS": [],
     "RCCPARAMS": {
@@ -79,7 +79,6 @@
       "core.py",
       "res_rc.py",
       "render_pipeline_orig.py",
-      "binary_file_v2.py",
       "tool_select.py",
       "tool_draw_line.py",
       "tool_draw_rect.py",
@@ -88,7 +87,18 @@
       "tool_offset.py",
       "operations.py",
       "tool_guide_line.py",
-      "build_cython.py"
+      "build_cython.py",
+      "engine/__init__.py",
+      "engine/core.py",
+      "engine/entity_refs.py",
+      "engine/load_progress.py",
+      "engine/model_files.py",
+      "engine/mutation_guard.py",
+      "engine/named_set_schema.py",
+      "engine/native_serialization.py",
+      "engine/qt.py",
+      "engine/scenes.py",
+      "engine/serialization.py"
     ],
     "SPELLEXCLUDES": "",
     "SPELLLANGUAGE": "en_US",

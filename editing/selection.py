@@ -19,7 +19,7 @@ class SelectionTools:
         self.s.check()
         entities = self.s.unwrap(target)
         comp = self.s.model.GetActiveComponent()
-        if any(not isinstance(e,core.CDrawingElement) or e.GetParentComponent()!=comp for e in entities):
+        if any(not isinstance(e,core.DrawingElement) or e.GetParentComponent()!=comp for e in entities):
             raise ValueError('Select drawing elements in the active container')
         self.s.model.SetSelection(entities)
         self.s.widget.MarkViewDirty()

@@ -1,7 +1,7 @@
 """Base plugin API backed by the current engine."""
 from engine.core import *
 from engine.core import core as cppcore
-from PySide2.QtCore import QObject as ActionTarget, Slot as Action
+from PySide6.QtCore import QObject as ActionTarget, Slot as Action
 from app.extensions.ui import UIManager
 from app.extensions.manager import SimpleExtensionManager
 UI = UIManager.instance()

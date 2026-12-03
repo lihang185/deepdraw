@@ -22,7 +22,7 @@ class AnnotationTool(core.IBaseTool):
 
     def activate(self):
         self.anchor = self.end = self.hover = None
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
         self.view.setStatusBar('文字标注：捕捉起点，拉出引线后单击输入文字；Esc 取消')
 
@@ -34,7 +34,7 @@ class AnnotationTool(core.IBaseTool):
         forward = self.view.GetCameraForward().Normalized()
         self.right = forward.Cross(self.view.GetCameraUp()).Normalized()
         self.up = self.right.Cross(forward).Normalized()
-        self.plane = local_plane(self.view,core.CPlane(forward,to_world(self.view,point)))
+        self.plane = local_plane(self.view,core.Plane(forward,to_world(self.view,point)))
         self.right = local_vector(self.view,self.right)
         self.up = local_vector(self.view,self.up)
         self.stub = max(.1, self.view.camera_zoom*.015)

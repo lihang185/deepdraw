@@ -14,7 +14,7 @@ class DrawArcTool(core.IBaseTool):
     input_prompt='弓高（相对弦中点，可带 cm、mm、m；负数反向）'
     def __init__(self,view):super().__init__(view.view_proxy);self.view=view
     def activate(self):
-        self.input=core.CInputPointFinder(self.view.view_proxy)
+        self.input=core.InputSnapResolver(self.view.view_proxy)
         self.state=0;self.a=self.b=self.hover=None;self.view.setMouseTracking(True)
     def deactivate(self):self.view.setMouseTracking(False)
     def point(self,pos):

@@ -1,5 +1,6 @@
 import os, sys
-from PySide2.QtGui import QImage, QOpenGLTexture
+from PySide6.QtGui import QImage
+from PySide6.QtOpenGL import QOpenGLTexture
 
 import core
 
@@ -121,7 +122,7 @@ class RenderComponent:
         dict_mats = {}
         
         for e in comp.EnumEntities():
-            if type(e) is core.CFace:
+            if type(e) is core.Face:
                 #if e.GetHidden(): continue
 
                 mtl = e.GetMaterial() or node.mtl
@@ -148,7 +149,7 @@ class RenderComponent:
         if inst and inst.is_image:
             return
         for e in node.comp.EnumEntities():
-            if type(e) is core.CEdge:
+            if type(e) is core.Edge:
                 edge_ls.append(e)
         if edge_ls:
             self.add_edges(edge_ls, node.matrix)
@@ -317,10 +318,10 @@ class RenderPipeline(core.IChangeListener):
         #self.open_inst = self.get_root()
 
     def add_new_instance(self, comp_def):
-        fac = core.CEntityFactory(self.model)
+        fac = core.EntityFactory(self.model)
         inst = fac.NewComponentInstance()
-        tm = core.CMatrix()
-        tm.setRow(3, core.CVector3D(0, 0, 0));
+        tm = core.Matrix()
+        tm.setRow(3, core.Vector3D(0, 0, 0));
         inst.SetTransform(tm)
         inst.SetMaterial(None)
         inst.SetDefinition(comp_def)
@@ -417,25 +418,25 @@ class RenderPipeline(core.IChangeListener):
         
         orig, dir, end = self.view.ComputeCameraRay(0, cy)
         normal = dir.Cross(camera_up)
-        p1 = core.CPlane(normal, orig)
+        p1 = core.Plane(normal, orig)
         
         orig, dir, end = self.view.ComputeCameraRay(width, cy)
         normal = camera_up.Cross(dir)
-        p2 = core.CPlane(normal, orig)
+        p2 = core.Plane(normal, orig)
         
         orig, dir, end = self.view.ComputeCameraRay(cx, 0)
         normal = dir.Cross(camera_right)
-        p3 = core.CPlane(normal, orig)
+        p3 = core.Plane(normal, orig)
         
         orig, dir, end = self.view.ComputeCameraRay(cx, height)
         normal = camera_right.Cross(dir)
-        p4 = core.CPlane(normal, orig)
+        p4 = core.Plane(normal, orig)
 
         orig, dir, end = self.view.ComputeCameraRay(cx, cy)
-        p5 = core.CPlane(dir, orig)
-        p6 = core.CPlane(-dir, end)
+        p5 = core.Plane(dir, orig)
+        p6 = core.Plane(-dir, end)
         
-        geomfilter = core.CGeomFilterVolume(p1, p2, p3, p4, p5)
+        geomfilter = core.GeomFilterVolume(p1, p2, p3, p4, p5)
         geomfilter.SetFarClip(p6)
         
         return geomfilter
@@ -449,25 +450,25 @@ class RenderPipeline(core.IChangeListener):
         
         orig, dir, end = self.ComputeCameraRay(x-(width/2), y)
         normal = dir.Cross(camera_up)
-        p1 = core.CPlane(normal, orig)
+        p1 = core.Plane(normal, orig)
         
         orig, dir, end = self.ComputeCameraRay(x+(width/2), y)
         normal = camera_up.Cross(dir)
-        p2 = core.CPlane(normal, orig)
+        p2 = core.Plane(normal, orig)
         
         orig, dir, end = self.ComputeCameraRay(x, y-(height/2))
         normal = dir.Cross(camera_right)
-        p3 = core.CPlane(normal, orig)
+        p3 = core.Plane(normal, orig)
         
         orig, dir, end = self.ComputeCameraRay(x, y+(height/2))
         normal = camera_right.Cross(dir)
-        p4 = core.CPlane(normal, orig)
+        p4 = core.Plane(normal, orig)
 
         orig, dir, end = self.ComputeCameraRay(x, y)
-        p5 = core.CPlane(dir, orig)
+        p5 = core.Plane(dir, orig)
         #p6 = plane_from_normal_point(-dir, end)
         
-        geomfilter = core.CGeomFilterVolume(p1, p2, p3, p4, p5)
+        geomfilter = core.GeomFilterVolume(p1, p2, p3, p4, p5)
         
         return geomfilter
         
@@ -553,7 +554,7 @@ class RenderPipeline(core.IChangeListener):
         #  绘制BoundingBox
         #==============
         for e in self.model.GetSelection():
-            if type(e) is core.CComponentInstance:
+            if type(e) is core.ComponentInstance:
                 pass
                 #utils.draw_boundingbox_transformed(e, gl)
         
@@ -620,7 +621,7 @@ class RenderPipeline(core.IChangeListener):
         
         pt = target
         pt.z +=  S*4 + S*0.5
-        core.CSimpleDraw.draw_diamond_with_size(pt, S * 0.5)
+        core.SimpleDraw.draw_diamond_with_size(pt, S * 0.5)
 
     
     def update_model_cache(self, view_clip, gl):
@@ -630,14 +631,14 @@ class RenderPipeline(core.IChangeListener):
             outer_part = self.outer_part
             if outer_part.dirty:
                 active_path = self.model.GetActiveComponentPath()
-                for node in self.RecursiveRnumInstance2(active_path, None, top_comp, core.CMatrix(), None):
+                for node in self.RecursiveRnumInstance2(active_path, None, top_comp, core.Matrix(), None):
                     outer_part.add_node(node)
                 outer_part.build(gl)
         # active
         active_comp = self.model.GetActiveComponent()
         active_comp_d = self.get_rt_component(active_comp)
         if active_comp_d.dirty:
-            active_node = RenderPipeline.InstancePathNode(None, active_comp, core.CMatrix(), None)
+            active_node = RenderPipeline.InstancePathNode(None, active_comp, core.Matrix(), None)
             active_comp_d.add_node(active_node)
             active_comp_d.build(gl)
         # insts
@@ -647,7 +648,7 @@ class RenderPipeline(core.IChangeListener):
             comp = inst.GetDefinition()
             comp_d = self.get_rt_component(comp)
             if comp_d.dirty:
-                for node in self.RecursiveRnumInstance([inst], comp, core.CMatrix(), None):
+                for node in self.RecursiveRnumInstance([inst], comp, core.Matrix(), None):
                     comp_d.add_node(node)
                 comp_d.build(gl)
             #
@@ -688,7 +689,7 @@ class RenderPipeline(core.IChangeListener):
             m = active_path.ComputeMatrix()
             im = m.Inverted()
             gl.glPushMatrix()
-            core.CSimpleDraw.multiply_matrix(im)
+            core.SimpleDraw.multiply_matrix(im)
             self.draw_outer_part(ipass, gl)
             gl.glPopMatrix()
         
@@ -713,7 +714,7 @@ class RenderPipeline(core.IChangeListener):
             m = inst.GetTransform()
             mtl = inst.GetMaterial()
             gl.glPushMatrix()
-            core.CSimpleDraw.multiply_matrix(m)
+            core.SimpleDraw.multiply_matrix(m)
             # test mirror
             mirror = self.test_mirror(m)
             if mirror:
@@ -787,22 +788,22 @@ class RenderPipeline(core.IChangeListener):
             scale = self.view.GetCameraZoom()
             if scale < 200:
                 scale = 200
-            core.CSimpleDraw.draw_guide_lines(comp, 2000)
+            core.SimpleDraw.draw_guide_lines(comp, 2000)
 
     def draw_comp_faces(self, comp, gl):
-        for node in self.RecursiveRnumInstance(None, comp, core.CMatrix(), None):
+        for node in self.RecursiveRnumInstance(None, comp, core.Matrix(), None):
             if node.comp and node.has_entities():
                 gl.glPushMatrix()
-                core.CSimpleDraw.multiply_matrix(node.matrix)
+                core.SimpleDraw.multiply_matrix(node.matrix)
                 self.draw_faces(node.comp, node.mtl, gl)
                 gl.glPopMatrix()
 
     def draw_comp_edges(self, comp, gl):
-        for node in self.RecursiveRnumInstance(None, comp, core.CMatrix(), None):
+        for node in self.RecursiveRnumInstance(None, comp, core.Matrix(), None):
             if node.comp and node.has_entities():
                 gl.glPushMatrix()
-                core.CSimpleDraw.multiply_matrix(node.matrix)
-                core.CSimpleDraw.draw_edges(node.comp)
+                core.SimpleDraw.multiply_matrix(node.matrix)
+                core.SimpleDraw.draw_edges(node.comp)
                 gl.glPopMatrix()
     
     ########################
@@ -832,9 +833,9 @@ class RenderPipeline(core.IChangeListener):
         for node in self.RecurEnumInstsFilterBySelect(top_node, False):
             if node.is_selected:
                 gl.glPushMatrix()
-                core.CSimpleDraw.multiply_matrix(node.inst)
+                core.SimpleDraw.multiply_matrix(node.inst)
                 #gl.glMultMatrixf(node.m.data())
-                core.CSimpleDraw.draw_edges(node.comp)
+                core.SimpleDraw.draw_edges(node.comp)
                 gl.glPopMatrix()
 
         gl.glDepthFunc(gl.GL_LESS)
@@ -853,7 +854,7 @@ class RenderPipeline(core.IChangeListener):
         for e in comp.EnumEntities():
             if e.IsHide(): continue
             #
-            if type(e) is core.CFace:
+            if type(e) is core.Face:
                 m = e.GetMaterial() or pm
                 if m and not m.use_opacity or not m:
                     ls = dict_mats.setdefault(m, [])
@@ -868,7 +869,7 @@ class RenderPipeline(core.IChangeListener):
         for m, list1 in dict_mats.items():
             rm = self.get_rt_material(m)
             rm.Bind()
-            core.CSimpleDraw.draw_face_by_same_material(list1, pm)
+            core.SimpleDraw.draw_face_by_same_material(list1, pm)
         
         gl.glDisable(gl.GL_POLYGON_OFFSET_FILL)
 
@@ -880,7 +881,7 @@ class RenderPipeline(core.IChangeListener):
         selection = self.model.GetSelection()
         
         face_ls = list(
-            filter(lambda e:type(e) is core.CFace, selection)
+            filter(lambda e:type(e) is core.Face, selection)
         )
         
         if not face_ls:
@@ -898,7 +899,7 @@ class RenderPipeline(core.IChangeListener):
         gl.glColor4f(0.43, 0.57, 0.74, 0.65)
         #gl.glColor4f(0.92, 0.74, 0.56, 0.5)
         for face in face_ls:
-            core.CSimpleDraw.draw_single_face(face)
+            core.SimpleDraw.draw_single_face(face)
         
         gl.glDepthFunc(gl.GL_LESS)
         gl.glDisable(gl.GL_BLEND)
@@ -909,7 +910,7 @@ class RenderPipeline(core.IChangeListener):
         selection = self.model.GetSelection()
         
         face_ls = list(
-            filter(lambda e:type(e) is core.CFace, selection)
+            filter(lambda e:type(e) is core.Face, selection)
         )
         
         if not face_ls:
@@ -927,7 +928,7 @@ class RenderPipeline(core.IChangeListener):
 
         gl.glColor3f(0, 0, 1)
         for face in face_ls:
-            core.CSimpleDraw.draw_single_face(face)
+            core.SimpleDraw.draw_single_face(face)
         gl.glDepthFunc(gl.GL_LESS)
 
         gl.glDisable(gl.GL_POLYGON_OFFSET_FILL)
@@ -939,7 +940,7 @@ class RenderPipeline(core.IChangeListener):
         gl.glLineWidth(2)
         gl.glColor3f(0, 0, 1)
         gl.glBegin(gl.GL_LINES)
-        for e in filter(lambda e:type(e) is core.CEdge, selection):
+        for e in filter(lambda e:type(e) is core.Edge, selection):
             v1 = e.GetStartVertex()
             v2 = e.GetEndVertex()
             gl.glVertex3f(v1.p.x, v1.p.y, v1.p.z )
@@ -961,8 +962,8 @@ class RenderPipeline(core.IChangeListener):
         #
         gl.glLineWidth(2)
         gl.glColor3f(0.0, 0.0, 1.0)
-        for e in filter(lambda e:type(e) is core.CGuideLine, selection):
-            core.CSimpleDraw.draw_single_guide_line(e.orig, e.dir, 2000)
+        for e in filter(lambda e:type(e) is core.GuideLine, selection):
+            core.SimpleDraw.draw_single_guide_line(e.orig, e.dir, 2000)
         gl.glLineWidth(1)
         gl.glDisable(gl.GL_LINE_STIPPLE)
 

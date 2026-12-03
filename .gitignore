@@ -12,3 +12,11 @@ importers/sketchup/
 SketchUpAPI.dll
 SketchUpAPI.lib
 SketchUpCommonPreferences.dll
+
+# Local upgrade backups, editor settings and ad-hoc archives.
+*.pre-v5.bak
+*.pre-native-v3.bak
+*.v5.tmp
+.vscode/
+*.vcxproj.user
+/demo01_min_app.rar

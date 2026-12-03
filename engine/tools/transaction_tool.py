@@ -101,7 +101,7 @@ class TransactionTool(core.IBaseTool):
 
 
 def copy_instance(model, source):
-    instance = core.CEntityFactory(model).NewComponentInstance()
+    instance = core.EntityFactory(model).NewComponentInstance()
     if source.is_group:
         from types import SimpleNamespace
         from editing.grouping import clone_group_definition

@@ -10,13 +10,13 @@ def vertex_at(view,picker,pos,excluded,entity_filter=None):
     def visit(entity,matrix,depth=0):
         nonlocal best
         if depth>64 or entity.IsMarkedDeleted() or entity.IsHide() or entity.GetID() in excluded:return
-        if isinstance(entity,core.CComponentInstance):
+        if isinstance(entity,core.ComponentInstance):
             tm=matrix.Multiply(entity.GetTransform().Multiply(entity.GetAnimationTransform()))
             for child in entity.GetDefinition().EnumEntities():visit(child,tm,depth+1)
             return
-        if isinstance(entity,core.CEdge):vertices=[entity.GetStartVertex(),entity.GetEndVertex()]
-        elif isinstance(entity,core.CFace):vertices=entity.EnumVertices()
-        elif isinstance(entity,core.CVertex):vertices=[entity]
+        if isinstance(entity,core.Edge):vertices=[entity.GetStartVertex(),entity.GetEndVertex()]
+        elif isinstance(entity,core.Face):vertices=entity.EnumVertices()
+        elif isinstance(entity,core.Vertex):vertices=[entity]
         else:return
         for vertex in vertices:
             point=matrix.Transform(vertex.Pos());key=point.ToTuple()
@@ -33,7 +33,7 @@ def vertex_at(view,picker,pos,excluded,entity_filter=None):
     for hit in picker.GetPicked():
         path=list(hit.inst_path)
         if any(e.GetID() in excluded or e.IsHide() for e in path):continue
-        matrix=core.CMatrix()
+        matrix=core.Matrix()
         for inst in path:
             if inst!=hit.e:matrix=matrix.Multiply(inst.GetTransform().Multiply(inst.GetAnimationTransform()))
         visit(hit.e,matrix)

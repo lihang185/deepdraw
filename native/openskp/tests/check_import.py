@@ -18,8 +18,8 @@ def run(*args):
 
 def snapshot(path):
     from engine import core, model_files
-    from PySide2.QtGui import QImage
-    model = core.CModel()
+    from PySide6.QtGui import QImage
+    model = core.Model()
     try:
         model_files.load_sketchup_model(model, str(path))
         def vec(v):
@@ -27,10 +27,10 @@ def snapshot(path):
         def component(comp):
             edges, faces, instances = [], [], []
             for entity in comp.EnumEntities():
-                if isinstance(entity, core.CEdge):
+                if isinstance(entity, core.Edge):
                     edges.append((sorted((vec(entity.GetStartVertex().p),vec(entity.GetEndVertex().p))),
                                   entity.IsHide(),entity.IsSoft(),entity.IsSmooth()))
-                elif isinstance(entity, core.CFace):
+                elif isinstance(entity, core.Face):
                     plane = entity.GetPlane()
                     loops = []
                     for loop in entity.EnumLoops():
@@ -43,7 +43,7 @@ def snapshot(path):
                     material = entity.GetMaterial()
                     faces.append((sorted(loops), tuple(round(v,7) for v in (plane.x,plane.y,plane.z,plane.w)),
                                   material.name if material else '', uv))
-                elif isinstance(entity, core.CComponentInstance):
+                elif isinstance(entity, core.ComponentInstance):
                     matrix = entity.GetTransform()
                     instances.append((entity.GetDefinition().name,
                         [round(matrix.get(r,c),7) for r in range(4) for c in range(3)],matrix.scale))
@@ -65,10 +65,10 @@ def snapshot(path):
 
 
 def check(directory):
-    from PySide2.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication
     from engine import core, model_files
     app = QApplication([])
-    core.CModel.InitSystem()
+    core.Model.InitSystem()
     from importers.openskp.import_model import convert, ModelImporter, transform
     from importers.openskp import _openskp
     # Modern VFF coverage, independent of the old SDK's version support.
@@ -79,7 +79,7 @@ def check(directory):
     for data in ([0,-3,0,2,0,0,0,0,4,10,20,30,2],
                  [-2,0,0,0,0.5,0,0,0,3,7,8,9,1],
                  [1,0.4,0,0.25,1,0.3,0,0.2,1,-3,8,2,1]):
-        actual = transform(data).Transform(core.CVector3D(*(v*2.54 for v in point))).ToTuple()
+        actual = transform(data).Transform(core.Vector3D(*(v*2.54 for v in point))).ToTuple()
         expected = [(sum(data[r*3+c]*point[c] for c in range(3))+data[9+r])*2.54/data[12]
                     for r in range(3)]
         assert all(abs(a-b) < 1e-9 for a,b in zip(actual,expected))
@@ -90,10 +90,10 @@ def check(directory):
         assert actual == expected, 'SDK/OpenSKP mismatch: ' + name
         print('PASS SDK topology/material/UV/transform parity:', name, flush=True)
     # Re-read/re-save produces equivalent geometry and retains shared definitions.
-    model = core.CModel()
+    model = core.Model()
     try:
         model_files.load_sketchup_model(model,str(directory/'fixture-open.dim'))
-        instances = [e for e in model.GetTopComponent().EnumEntities() if isinstance(e,core.CComponentInstance)]
+        instances = [e for e in model.GetTopComponent().EnumEntities() if isinstance(e,core.ComponentInstance)]
         assert len(instances) == 2
         assert instances[0].GetDefinition().GetID() == instances[1].GetDefinition().GetID()
         model_files.save_sketchup_model(model,str(directory/'roundtrip.dim'))
@@ -116,7 +116,7 @@ def check(directory):
     # Colorized textures now contain the baked PNG, plain textures keep bytes.
     from importers.openskp.texture_color import bake_texture
     source_texture = bake_texture(_openskp.read(str(ROOT/'data/ren.skp'))['materials'][0])
-    model = core.CModel()
+    model = core.Model()
     try:
         model_files.load_sketchup_model(model,str(directory/'ren-open.dim'))
         texture = list(model.GetMaterials())[0].GetTexture()
@@ -125,7 +125,7 @@ def check(directory):
         model.Release()
     key = next(iter(records['definitions']))
     records['definitions'][key]['instances'].append(dict(definition=key))
-    model = core.CModel()
+    model = core.Model()
     try:
         try:
             ModelImporter(model,records).build()

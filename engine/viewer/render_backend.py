@@ -6,7 +6,7 @@ from engine import core
 try:
     native = importlib.import_module('deepdraw_render')
 except ImportError as error:
-    raise ImportError('Install the matching deepdraw_render.pyd in engine/native/cp38') from error
+    raise ImportError('Install the matching deepdraw_render.pyd in engine/native/cp312') from error
 if native.API_VERSION != 1 or not hasattr(core.core, 'borrow_entity'):
     raise ImportError('Renderer API version 1 and editor2.borrow_entity are required')
 if not hasattr(native, 'DrawList') or not hasattr(native.DrawList, 'set_edit_context'):
@@ -35,10 +35,10 @@ class NodeTransform:
         if source is None or self._transform_revision == source.transform_revision:
             return
         values = source.world_matrix(self._transform_index)
-        matrix = core.CMatrix()
+        matrix = core.Matrix()
         for c in range(3):
-            matrix.SetAxis(c, core.CVector3D(values[c], values[3+c], values[6+c]))
-        matrix.SetRow(3, core.CVector3D(*values[9:]))
+            matrix.SetAxis(c, core.Vector3D(values[c], values[3+c], values[6+c]))
+        matrix.SetRow(3, core.Vector3D(*values[9:]))
         self._matrix = matrix
         self._gl_matrix = [values[r*3+c] if r<3 else 0 for c in range(3) for r in range(4)] + values[9:] + [1]
         a,b,c,d,e,f,g,h,i = values[:9]
@@ -77,7 +77,7 @@ class NodeTransform:
 class SceneDrawList:
     """Python publishes edits; native hierarchy propagates transforms and bounds."""
     def __init__(self, pipeline, nodes, root_matrix=None, compact=True, reuse=None):
-        self.root_matrix = root_matrix or core.CMatrix()
+        self.root_matrix = root_matrix or core.Matrix()
         self.native = native.DrawList()
         self.raw_nodes = nodes
         self.definition_parents = {}
@@ -109,7 +109,7 @@ class SceneDrawList:
                         affine12(inst.GetTransform().Multiply(inst.GetAnimationTransform())))
                 local = local_matrices[inst]
             else:
-                local = affine12(core.CMatrix())
+                local = affine12(core.Matrix())
             if node.comp not in bounds:
                 bounds[node.comp] = (component_bounds(node.comp) if compact or node.comp in needs_bounds
                                      else (1,-1,1,-1,1,-1))
@@ -225,8 +225,8 @@ def component_bounds(comp):
 def affine12(matrix):
     # Evaluate the transform instead of copying cached native matrix flags.
     # This includes native scale and fixes the translation/row convention.
-    zero = matrix.Transform(core.CVector3D(0, 0, 0))
-    axes = [matrix.Transform(core.CVector3D(*axis)) for axis in
+    zero = matrix.Transform(core.Vector3D(0, 0, 0))
+    axes = [matrix.Transform(core.Vector3D(*axis)) for axis in
             ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
     x,y,z=axes
     ox,oy,oz=zero.x,zero.y,zero.z
@@ -462,7 +462,7 @@ class WorldScene(SceneDrawList):
         while pending:
             for parent in self.definition_parents.get(pending.pop(),()):
                 if parent not in affected:affected.add(parent);pending.append(parent)
-        result=[];children={};identity=core.CMatrix()
+        result=[];children={};identity=core.Matrix()
         from .render_pipeline import visible_entity
         # force refreshes children of changed containers (grouping may move
         # their local origins even when their own definition stays unchanged).

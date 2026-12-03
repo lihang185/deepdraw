@@ -20,7 +20,7 @@ class ScaleTool(TransactionTool):
         self.view.setStatusBar('缩放：面中心单轴，角点等比；单击控制点后移动，再次单击确认；Enter 输入比例；Esc 取消')
 
     def cage_transform(self, entity):
-        if isinstance(entity, core.CComponentInstance):
+        if isinstance(entity, core.ComponentInstance):
             return entity.GetTransform()
         # Keep the face basis stable throughout a preview.
         if self.drag is not None and self.drag['entity'] == entity:
@@ -30,7 +30,7 @@ class ScaleTool(TransactionTool):
         normal=entity.GetPlane().GetNormal().Normalized()
         x=next((v.Pos()-origin for v in vertices if (v.Pos()-origin).Length()>core.EPS)).Normalized()
         y=normal.Cross(x).Normalized()
-        matrix=core.CMatrix()
+        matrix=core.Matrix()
         for axis,vector in enumerate((x,y,normal)):matrix.SetAxis(axis,vector)
         matrix.SetRow(3,origin)
         return matrix
@@ -41,9 +41,9 @@ class ScaleTool(TransactionTool):
         for entity in self.view.model.GetSelection():
             if (entity is None or entity.IsMarkedDeleted()
                     or entity.GetParentComponent()!=parent):continue
-            if isinstance(entity,core.CComponentInstance):
+            if isinstance(entity,core.ComponentInstance):
                 box=dd.inspect.bounds(dd.wrap(entity.GetDefinition()))
-            elif isinstance(entity,core.CFace):
+            elif isinstance(entity,core.Face):
                 inverse=inverse_matrix(self.cage_transform(entity))
                 points=[inverse.Transform(v.Pos()).ToTuple() for v in entity.EnumVertices()]
                 low=[min(p[i] for p in points) for i in range(3)]
@@ -65,14 +65,14 @@ class ScaleTool(TransactionTool):
                 if box['size'][axis]<=core.EPS:continue
                 for side in (0,1):
                     point=list(center);point[axis]=box['max' if side else 'min'][axis]
-                    world=self.cage_transform(entity).Transform(core.CVector3D(*point))
+                    world=self.cage_transform(entity).Transform(core.Vector3D(*point))
                     screen=self.project(world)
                     if screen is not None:yield entity,box,axis,side,point,world,screen
             dimensions=[i for i,size in enumerate(box['size']) if size>core.EPS]
             if len(dimensions)>=2:
                 for bits in itertools.product(*[(0,1) if i in dimensions else (0,) for i in range(3)]):
                     point=[box['max' if bits[i] else 'min'][i] for i in range(3)]
-                    world=self.cage_transform(entity).Transform(core.CVector3D(*point))
+                    world=self.cage_transform(entity).Transform(core.Vector3D(*point))
                     screen=self.project(world)
                     if screen is not None:yield entity,box,None,bits,point,world,screen
 
@@ -102,13 +102,13 @@ class ScaleTool(TransactionTool):
             anchor=[box['min' if side[i] else 'max'][i] for i in range(3)]
         else:
             anchor[axis]=box['min' if side else 'max'][axis]
-        fixed=initial.Transform(core.CVector3D(*anchor))
+        fixed=initial.Transform(core.Vector3D(*anchor))
         length=(world-fixed).Length()
         if length<=core.EPS:raise ValueError('对象尺寸过小，无法缩放')
         self.drag=dict(entity=entity,initial=initial,axis=axis,anchor=anchor,
                        fixed=fixed,direction=(world-fixed).Normalized(),length=length)
         self.drag['start']=self.axis_distance(pos)
-        face_mode=isinstance(entity,core.CFace)
+        face_mode=isinstance(entity,core.Face)
         self.begin_transaction('等比缩放' if axis is None else '单轴缩放',
                                transform_targets=None if face_mode else (entity,), local_geometry=face_mode)
         if face_mode:
@@ -126,9 +126,9 @@ class ScaleTool(TransactionTool):
         d=self.drag;scales=[1.,1.,1.]
         axes=range(3) if d['axis'] is None else (d['axis'],)
         for axis in axes:scales[axis]=factor
-        matrix=core.CMatrix();matrix.Scale3(*scales)
+        matrix=core.Matrix();matrix.Scale3(*scales)
         shift=[d['anchor'][i]*(1-scales[i]) for i in range(3)]
-        matrix.SetRow(3,core.CVector3D(*shift))
+        matrix.SetRow(3,core.Vector3D(*shift))
         if 'vertices' in d:
             inverse=inverse_matrix(d['initial'])
             for vertex,point in d['vertices']:
@@ -190,7 +190,7 @@ class ScaleTool(TransactionTool):
         painter.save()
         painter.setPen(QtGui.QPen(QtGui.QColor(230,180,20),1.5))
         for entity,box in self.cages():
-            corners={bits:self.project(self.cage_transform(entity).Transform(core.CVector3D(
+            corners={bits:self.project(self.cage_transform(entity).Transform(core.Vector3D(
                 *[box['max' if bits[i] else 'min'][i] for i in range(3)]))) for bits in itertools.product((0,1),repeat=3)}
             for bits,p in corners.items():
                 for axis in range(3):

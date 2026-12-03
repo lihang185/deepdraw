@@ -3,15 +3,22 @@
 ################################################################################
 ## Form generated from reading UI file 'render_stats_dock.ui'
 ##
-## Created by: Qt User Interface Compiler version 5.15.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide2.QtCore import *
-from PySide2.QtGui import *
-from PySide2.QtWidgets import *
-
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDockWidget,
+    QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel,
+    QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem,
+    QVBoxLayout, QWidget)
 
 class Ui_RenderStatsDock(object):
     def setupUi(self, RenderStatsDock):
@@ -168,29 +175,29 @@ class Ui_RenderStatsDock(object):
         RenderStatsDock.setWindowTitle(QCoreApplication.translate("RenderStatsDock", u"\u6e32\u67d3\u7edf\u8ba1", None))
         self.summary.setText(QCoreApplication.translate("RenderStatsDock", u"\u7b49\u5f85\u89c6\u56fe\u5237\u65b0\u2026", None))
         ___qtablewidgetitem = self.metrics.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("RenderStatsDock", u"\u6307\u6807", None));
+        ___qtablewidgetitem.setText(QCoreApplication.translate("RenderStatsDock", u"\u6307\u6807", None))
         ___qtablewidgetitem1 = self.metrics.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("RenderStatsDock", u"\u5e73\u5747 / \u5e27", None));
+        ___qtablewidgetitem1.setText(QCoreApplication.translate("RenderStatsDock", u"\u5e73\u5747 / \u5e27", None))
         ___qtablewidgetitem2 = self.metrics.horizontalHeaderItem(2)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("RenderStatsDock", u"\u6700\u5927 / \u5e27", None));
+        ___qtablewidgetitem2.setText(QCoreApplication.translate("RenderStatsDock", u"\u6700\u5927 / \u5e27", None))
         self.tabs.setTabText(self.tabs.indexOf(self.overviewTab), QCoreApplication.translate("RenderStatsDock", u"\u603b\u89c8", None))
         ___qtablewidgetitem3 = self.stages.horizontalHeaderItem(0)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("RenderStatsDock", u"\u9636\u6bb5", None));
+        ___qtablewidgetitem3.setText(QCoreApplication.translate("RenderStatsDock", u"\u9636\u6bb5", None))
         ___qtablewidgetitem4 = self.stages.horizontalHeaderItem(1)
-        ___qtablewidgetitem4.setText(QCoreApplication.translate("RenderStatsDock", u"\u8c03\u7528/\u5e27", None));
+        ___qtablewidgetitem4.setText(QCoreApplication.translate("RenderStatsDock", u"\u8c03\u7528/\u5e27", None))
         ___qtablewidgetitem5 = self.stages.horizontalHeaderItem(2)
-        ___qtablewidgetitem5.setText(QCoreApplication.translate("RenderStatsDock", u"\u4e09\u89d2\u5f62/\u5e27", None));
+        ___qtablewidgetitem5.setText(QCoreApplication.translate("RenderStatsDock", u"\u4e09\u89d2\u5f62/\u5e27", None))
         ___qtablewidgetitem6 = self.stages.horizontalHeaderItem(3)
-        ___qtablewidgetitem6.setText(QCoreApplication.translate("RenderStatsDock", u"\u7ebf\u6bb5/\u5e27", None));
+        ___qtablewidgetitem6.setText(QCoreApplication.translate("RenderStatsDock", u"\u7ebf\u6bb5/\u5e27", None))
         self.stagesNote.setText(QCoreApplication.translate("RenderStatsDock", u"\u663e\u793a\u672c\u5468\u671f\u5e73\u5747\u63d0\u4ea4\u91cf\u3002\u5404\u9636\u6bb5\u5408\u8ba1\u7b49\u4e8e\u603b\u89c8\u7684 VBO \u63d0\u4ea4\u91cf\uff1b\u9634\u5f71\u5305\u542b\u9634\u5f71\u8d34\u56fe\u548c\u53e0\u52a0\u7ed8\u5236\u3002\u8017\u65f6\u8f83\u9ad8\u4f46\u63d0\u4ea4\u91cf\u5f88\u5c11\u7684\u9636\u6bb5\uff0c\u9700\u8981\u8fdb\u4e00\u6b65\u68c0\u67e5\u904d\u5386\u6216\u9a71\u52a8\u7b49\u5f85\u3002", None))
         self.tabs.setTabText(self.tabs.indexOf(self.stagesTab), QCoreApplication.translate("RenderStatsDock", u"\u5206\u9636\u6bb5\u63d0\u4ea4", None))
         self.batchSummary.setText(QCoreApplication.translate("RenderStatsDock", u"\u7b49\u5f85\u573a\u666f\u5c31\u7eea\u2026", None))
         ___qtablewidgetitem7 = self.batchReasons.horizontalHeaderItem(0)
-        ___qtablewidgetitem7.setText(QCoreApplication.translate("RenderStatsDock", u"\u672a\u5408\u6279\u9996\u8981\u539f\u56e0", None));
+        ___qtablewidgetitem7.setText(QCoreApplication.translate("RenderStatsDock", u"\u672a\u5408\u6279\u9996\u8981\u539f\u56e0", None))
         ___qtablewidgetitem8 = self.batchReasons.horizontalHeaderItem(1)
-        ___qtablewidgetitem8.setText(QCoreApplication.translate("RenderStatsDock", u"\u8282\u70b9\u6570", None));
+        ___qtablewidgetitem8.setText(QCoreApplication.translate("RenderStatsDock", u"\u8282\u70b9\u6570", None))
         ___qtablewidgetitem9 = self.batchReasons.horizontalHeaderItem(2)
-        ___qtablewidgetitem9.setText(QCoreApplication.translate("RenderStatsDock", u"\u5176\u4e2d\u975e\u53f6\u5b50", None));
+        ___qtablewidgetitem9.setText(QCoreApplication.translate("RenderStatsDock", u"\u5176\u4e2d\u975e\u53f6\u5b50", None))
         self.batchNote.setText(QCoreApplication.translate("RenderStatsDock", u"\u4ec5\u5728\u6b64\u9875\u663e\u793a\u65f6\u5206\u6790\uff0c\u7ed3\u679c\u6309\u573a\u666f\u53ca\u7f16\u8f91\u8def\u5f84\u7f13\u5b58\u3002\u7edf\u8ba1\u88c1\u526a\u524d\u7684\u5269\u4f59\u663e\u793a\u8282\u70b9\uff0c\u6bcf\u4e2a\u8282\u70b9\u5f52\u5165\u4e00\u4e2a\u539f\u56e0\uff0c\u4e0d\u91cd\u590d\u8ba1\u6570\u3002\u53f6\u5b50\u8282\u70b9\u672c\u8eab\u4e0d\u8db3\u4ee5\u5408\u6279\uff0c\u91cd\u70b9\u67e5\u770b\u975e\u53f6\u5b50\u8282\u70b9\u4e3a\u4f55\u88ab\u963b\u65ad\u3002\u6b64\u8bca\u65ad\u4e0d\u6539\u53d8\u5408\u6279\u89c4\u5219\u3002", None))
         self.tabs.setTabText(self.tabs.indexOf(self.batchesTab), QCoreApplication.translate("RenderStatsDock", u"\u5408\u6279\u5206\u6790", None))
         self.noCull.setText(QCoreApplication.translate("RenderStatsDock", u"\u5173\u95ed\u89c6\u9525\u88c1\u526a\uff08\u4e0e Test4 \u540c\u6b65\uff09", None))

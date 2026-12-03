@@ -17,21 +17,21 @@ class DrawRectTool(core.IBaseTool):
         self.state=1;self.start_point=self.end_point=None
         self.start_point_faces=[];self.on_face=None
     def activate(self):
-        self.input=core.CInputPointFinder(self.view.view_proxy)
+        self.input=core.InputSnapResolver(self.view.view_proxy)
         self.view.setMouseTracking(True);self.reset()
     def deactivate(self):self.view.setMouseTracking(False)
     def init_face_space(self,plane):
-        self.dir_s=core.CVector3D();self.dir_t=core.CVector3D()
+        self.dir_s=core.Vector3D();self.dir_t=core.Vector3D()
         self.dir_s,self.dir_t=plane.ComputeST()
 
     def calc_plane_by_two_point(self,p1,p2):
         # Legacy editor rule: XY, XZ, YZ, then the vertical plane through both points.
         delta=p2-p1
-        if abs(delta.z)<core.EPS:normal=core.CVector3D(0,0,1)
-        elif abs(delta.y)<core.EPS:normal=core.CVector3D(0,1,0)
-        elif abs(delta.x)<core.EPS:normal=core.CVector3D(1,0,0)
-        else:normal=core.CVector3D(0,0,1).Cross(core.CVector3D(delta.x,delta.y,0)).Normalized()
-        return core.CPlane(normal,p1)
+        if abs(delta.z)<core.EPS:normal=core.Vector3D(0,0,1)
+        elif abs(delta.y)<core.EPS:normal=core.Vector3D(0,1,0)
+        elif abs(delta.x)<core.EPS:normal=core.Vector3D(1,0,0)
+        else:normal=core.Vector3D(0,0,1).Cross(core.Vector3D(delta.x,delta.y,0)).Normalized()
+        return core.Plane(normal,p1)
 
     def update_plane(self,point):
         end_faces={face.GetID():face for face in faces_at(self.input)}
@@ -74,7 +74,7 @@ class DrawRectTool(core.IBaseTool):
             self.start_point=self.end_point=point
             self.start_point_faces=faces_at(self.input)
             self.on_face=None
-            self.on_face_plane=core.CPlane(core.CVector3D(0,0,1),point)
+            self.on_face_plane=core.Plane(core.Vector3D(0,0,1),point)
             self.init_face_space(self.on_face_plane);self.state=2
             self.view.setStatusBar('选择对角点；Enter 输入宽,高；Esc 取消')
         else:

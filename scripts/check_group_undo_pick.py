@@ -17,17 +17,17 @@ def run():
         print('ENGINE',str(binding),'MODIFIED',datetime.fromtimestamp(binding.stat().st_mtime),flush=True)
         from engine.qt import QtGui
         from engine.tools.tool_select import SelectTool
-        dd=h.editing;model=h.view.model;V=core.CVector3D
+        dd=h.editing;model=h.view.model;V=core.Vector3D
         with dd.edit.operation('fixtures'):
             for i in range(3):
                 obj=dd.build.component('part'+str(i)).native
                 dd.build.line((0,0,0),(30,30,30),target=dd.wrap(obj.GetDefinition()))
-                m=core.CMatrix();m.Translate(200+i*80,100,0);obj.SetTransform(m)
+                m=core.Matrix();m.Translate(200+i*80,100,0);obj.SetTransform(m)
         ids=[dd.scene.named('part'+str(i)).one().id for i in range(3)]
         def dump(stage):
             rows=[]
             for e in model.GetTopComponent().EnumEntities():
-                if isinstance(e,core.CComponentInstance):
+                if isinstance(e,core.ComponentInstance):
                     parent=e.GetParentComponent()
                     rows.append(dict(id=e.GetID(),name=e.name,deleted=e.IsMarkedDeleted(),
                                      parent=None if parent is None else parent.GetID()))
@@ -43,14 +43,14 @@ def run():
                 q=(h.view.ComputeProjectMatrix()*h.view.ComputeCameraMatrix()[0]).map(QtGui.QVector3D(*point.ToTuple()))
                 pos=QtCore.QPoint(round((q.x()+1)*h.view.width()/2-.5),round((1-q.y())*h.view.height()/2-.5))
                 tool=h.view.active_tool
-                picker=core.CPickHelper(h.view.view_proxy)
+                picker=core.PickResolver(h.view.view_proxy)
                 picker.SinglePick(pos.x(),pos.y(),9,None, True)
                 best=picker.BestPick()
                 path=[] if not best else list(best.inst_path)+[best.e]
                 print('NATIVE_PICK',stage,ident,[
                     (e.GetID(),type(e).__name__,None if e.GetParentComponent() is None else e.GetParentComponent().GetID())
                     for e in path],flush=True)
-                print('PROMOTED',[e.GetID() for e in path if isinstance(e,core.CDrawingElement)
+                print('PROMOTED',[e.GetID() for e in path if isinstance(e,core.DrawingElement)
                     and e.GetParentComponent()==model.GetActiveComponent()],flush=True)
                 tool.on_left_button_down(pos,QtCore.Qt.NoModifier);tool.on_left_button_up(pos)
                 selected=[e.GetID() for e in model.GetSelection()]
@@ -79,6 +79,6 @@ def run():
     except Exception:errors.append(traceback.format_exc())
     finally:h.cancel_tool();h.release_model();h.hide();app.quit()
 QtCore.QTimer.singleShot(1800,run)
-app.exec_()
+app.exec()
 for error in errors:print(error)
 sys.exit(bool(errors))

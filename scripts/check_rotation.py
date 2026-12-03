@@ -4,14 +4,14 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
 from engine import core
 from engine.qt import QtCore,QtWidgets
-from PySide2.QtTest import QTest
+from PySide6.QtTest import QTest
 from app.main_window import EditorMainWindow
 app=QtWidgets.QApplication([])
 h=EditorMainWindow();h.show()
 errors=[]
 def run():
     try:
-        dd=h.editing;model=h.view.model;V=core.CVector3D
+        dd=h.editing;model=h.view.model;V=core.Vector3D
         angles=[0,20,80,180,270,350,45,-45]
         expected=[90,90,180,270,0,90,180,90]
         with dd.edit.operation('fixtures'):
@@ -19,7 +19,7 @@ def run():
             for i,angle in enumerate(angles):
                 obj=dd.build.component('q'+str(i)).native
                 dd.build.line((0,0,0),(10,10,10),target=dd.wrap(obj.GetDefinition()))
-                a=math.radians(angle);m=core.CMatrix()
+                a=math.radians(angle);m=core.Matrix()
                 m.SetAxis(0,V(2*math.cos(a),2*math.sin(a),0))
                 m.SetAxis(1,V(-3*math.sin(a),3*math.cos(a),0));m.SetAxis(2,V(0,0,4))
                 m.SetRow(3,V(i*50,17,23));obj.SetTransform(m);objects.append(obj)
@@ -35,7 +35,7 @@ def run():
         assert h.actionRotateNextQuadrant in h.menuTools.actions()
         model.SetSelection([objects[0]])
         h.show();h.activateWindow();h.view.setFocus()
-        loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(100,loop.quit);loop.exec_()
+        loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(100,loop.quit);loop.exec()
         QTest.keyClick(h.view,QtCore.Qt.Key_Q)
         for obj in objects[1:]:
             model.SetSelection([obj]);h.actionRotateNextQuadrant.trigger()
@@ -67,7 +67,7 @@ def run():
         from engine.tools.tool_rotate import RotateTool
         selected=[dd.scene.named('q'+str(i)).one().native for i in range(len(angles))]
         model.SetSelection(selected);h.activate_tool(RotateTool);tool=h.view.active_tool
-        tool.center=V(15,25,0);tool.plane=core.CPlane(V(0,0,1),tool.center)
+        tool.center=V(15,25,0);tool.plane=core.Plane(V(0,0,1),tool.center)
         tool.begin_rotate()
         before=[(e.GetID(),m) for e,m in tool.targets]
         tool.preview_angle(90)
@@ -85,6 +85,6 @@ def run():
     except Exception:errors.append(traceback.format_exc())
     finally:h.cancel_tool();h.release_model();h.hide();app.quit();app.quit()
 QtCore.QTimer.singleShot(1800,run)
-app.exec_()
+app.exec()
 for error in errors:print(error)
 sys.exit(bool(errors))

@@ -26,10 +26,10 @@ class BrushTool(core.IBaseTool):
             if ident is None:
                 self.sampled = True
             elif asset.get('session_token') == host.editing.token:
-                material = next((view.model.getMaterial(i)
-                                 for i in range(view.model.getNumMaterials())
-                                 if view.model.getMaterial(i).GetID() == ident
-                                 and not view.model.getMaterial(i).IsMarkedDeleted()), None)
+                material = next((view.model.GetMaterial(i)
+                                 for i in range(view.model.GetNumMaterials())
+                                 if view.model.GetMaterial(i).GetID() == ident
+                                 and not view.model.GetMaterial(i).IsMarkedDeleted()), None)
                 if material is not None:
                     self.material_id = ident
                     self.sampled = True
@@ -37,7 +37,7 @@ class BrushTool(core.IBaseTool):
                     dock.clear_scene_material()
 
     def activate(self):
-        self.picker = core.CPickHelper(self.view.view_proxy)
+        self.picker = core.PickResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
         self.view.setStatusBar('材质刷：Ctrl+单击吸取材质，单击面或组件涂刷；Esc 清除吸取材质')
 
@@ -91,9 +91,9 @@ class BrushTool(core.IBaseTool):
         material = None
         if self.material_id is not None:
             model = self.view.model
-            material = next((model.getMaterial(i) for i in range(model.getNumMaterials())
-                             if not model.getMaterial(i).IsMarkedDeleted()
-                             and model.getMaterial(i).GetID() == self.material_id), None)
+            material = next((model.GetMaterial(i) for i in range(model.GetNumMaterials())
+                             if not model.GetMaterial(i).IsMarkedDeleted()
+                             and model.GetMaterial(i).GetID() == self.material_id), None)
             if material is None:
                 self.on_cancel()
                 self.view.setStatusBar('吸取的材质已失效，请重新吸取')

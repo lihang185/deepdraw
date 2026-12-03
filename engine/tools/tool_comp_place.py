@@ -18,7 +18,7 @@ class ComponentPlaceTool(TransactionTool):
     def activate(self):
         self.cancel_preview()
         self.instance = None
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
         self.view.setStatusBar('放置组件：移动鼠标定位，单击确认；Ctrl 切换连续放置；Esc 取消未确认预览')
 
@@ -36,7 +36,7 @@ class ComponentPlaceTool(TransactionTool):
             self.begin_transaction('放置组件', transform_targets=None if self.is_group else ())
         created = self.instance is None
         if created:
-            self.instance = core.CEntityFactory(self.view.model).NewComponentInstance()
+            self.instance = core.EntityFactory(self.view.model).NewComponentInstance()
             from editing.grouping import clone_group_definition
             definition = clone_group_definition(self.view.mainWindow.editing, self.comp_def) if self.is_group else self.comp_def
             self.instance.SetDefinition(definition)
@@ -45,7 +45,7 @@ class ComponentPlaceTool(TransactionTool):
             self.instance.name = self.comp_def.name
             self.view.model.GetActiveComponent().AddEntity(self.instance)
         self.view.mainWindow.editing.edit.require_operation()
-        matrix = core.CMatrix()
+        matrix = core.Matrix()
         matrix.SetRow(3, point)
         self.instance.SetTransform(matrix)
         if created:
@@ -69,7 +69,7 @@ class ComponentPlaceTool(TransactionTool):
         from .drawing_support import EXACT
         if self.input.snap_type not in EXACT and self.input.snap_type != core.SnapType.face:
             from engine.units import snap_integer
-            point = core.CVector3D(*(snap_integer(v) for v in point.ToTuple()))
+            point = core.Vector3D(*(snap_integer(v) for v in point.ToTuple()))
         return point
 
     def draw(self, gl):

@@ -92,7 +92,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
             return
         try:
             # Keep the current engine's licensing contract, without AI services.
-            self.bind_model(core.CModel())
+            self.bind_model(core.Model())
             core.core.license.start(int(self.winId()), '1.0')
             self.ready = True
             self.menuBar.setEnabled(True)
@@ -256,7 +256,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.ensure_idle()
         if not self.confirm_replace():
             return
-        self.bind_model(core.CModel())
+        self.bind_model(core.Model())
         self.current_model_path = ''
         self._native_file = False
 
@@ -264,7 +264,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.ensure_idle()
         from .ui.load_progress_dialog import LoadProgressDialog
         dialog = LoadProgressDialog(self) if show_progress else None
-        candidate = core.CModel()
+        candidate = core.Model()
         self.input_busy = self.view.loading_model = True
         try:
             if dialog is not None:dialog.show()
@@ -313,7 +313,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         # Imported definitions precede placement; the tool owns placement undo.
         definition = model_files.load_sketchup_model_as_component(self.model, str(path))
         self.view.active_tool.configure(definition)
-        self.view.active_tool.preview_point(core.CVector3D())
+        self.view.active_tool.preview_point(core.Vector3D())
 
     def import_skp(self):
         self.ensure_idle()
@@ -379,7 +379,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         model = self.view.model
         component = model.GetActiveComponent()
         entities = [e for e in model.GetSelection()
-                    if isinstance(e, core.CDrawingElement) and not e.IsMarkedDeleted()
+                    if isinstance(e, core.DrawingElement) and not e.IsMarkedDeleted()
                     and e.GetParentComponent() == component and not e.IsHide()]
         if not entities:
             return
@@ -397,7 +397,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         model = self.view.model
         component = model.GetActiveComponent()
         entities = [e for e in component.EnumEntities()
-                    if isinstance(e, core.CDrawingElement) and not e.IsMarkedDeleted()
+                    if isinstance(e, core.DrawingElement) and not e.IsMarkedDeleted()
                     and e.GetParentComponent() == component and e.IsHide()]
         if not entities:
             return
@@ -415,7 +415,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def delete_guides(self):
         component = self.view.model.GetActiveComponent()
-        self.erase_entities([e for e in component.EnumEntities() if isinstance(e, core.CGuideLine)],
+        self.erase_entities([e for e in component.EnumEntities() if isinstance(e, core.GuideLine)],
                             '删除参考线')
 
     def erase_entities(self, entities, label):
@@ -430,8 +430,8 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         if any(e.GetParentComponent() != component for e in entities):
             raise ValueError('只能删除当前编辑层的对象')
         # As in the HMI implementation: faces before their edges/other entities.
-        entities.sort(key=lambda e: 0 if isinstance(e, core.CFace) else 1)
-        with edit.operation(label, local_geometry=all(not isinstance(e, core.CComponentInstance) for e in entities)):
+        entities.sort(key=lambda e: 0 if isinstance(e, core.Face) else 1)
+        with edit.operation(label, local_geometry=all(not isinstance(e, core.ComponentInstance) for e in entities)):
             edit.touch(self.editing.wrap(component))
             self.view.model.ClearSelection()
             for entity in entities:
@@ -450,11 +450,11 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def mirror_selected(self):
         selected = list(self.model.GetSelection())
-        if not selected or any(not isinstance(e, core.CComponentInstance) for e in selected):
+        if not selected or any(not isinstance(e, core.ComponentInstance) for e in selected):
             raise ValueError('请先选择组或组件')
         with self.editing.edit.operation('沿局部 X 镜像'):
-            mirror = core.CMatrix()
-            mirror.SetRow(0, core.CVector3D(-1,0,0))
+            mirror = core.Matrix()
+            mirror.SetRow(0, core.Vector3D(-1,0,0))
             mirror.is_identity = False
             for entity in selected:
                 self.editing.edit.set_transform(self.editing.wrap(entity), entity.GetTransform().Multiply(mirror))
@@ -475,11 +475,11 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.activate_tool(ComponentPlaceTool)
         definition = paste_definition(self.model, self._clipboard)
         self.view.active_tool.configure(definition, is_group=True)
-        self.view.active_tool.preview_point(core.CVector3D())
+        self.view.active_tool.preview_point(core.Vector3D())
 
     def open_component(self):
         selected = list(self.model.GetSelection())
-        if len(selected)!=1 or not isinstance(selected[0],core.CComponentInstance):
+        if len(selected)!=1 or not isinstance(selected[0],core.ComponentInstance):
             raise ValueError('请选择一个组件')
         self.view.OpenComponent(selected[0])
 
@@ -530,7 +530,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         state=(self.editing.token,self.editing.revision,self.view.model.GetActiveComponent().GetID())
         from app.ui.text_dialog import TextDialog
         dialog=TextDialog(self)
-        if dialog.exec_()!=QtWidgets.QDialog.Accepted:return
+        if dialog.exec()!=QtWidgets.QDialog.Accepted:return
         check_mutation()
         if self.input_busy or self.editing.edit.active is not None:
             raise RuntimeError('请等待当前建模操作完成')
@@ -540,7 +540,7 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.activate_tool(TextPlaceTool)
         tool=self.view.active_tool
         tool.set_plan(dialog.plan)
-        try:tool.preview_point(core.CVector3D())
+        try:tool.preview_point(core.Vector3D())
         except Exception:
             tool.on_cancel()
             raise
@@ -551,11 +551,11 @@ class EditorMainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def clear_sections(self):
         self.erase_entities([e for e in self.view.model.GetActiveComponent().EnumEntities()
-                             if isinstance(e, core.CSectionPlane)], '清除剖切面')
+                             if isinstance(e, core.SectionPlane)], '清除剖切面')
 
     def set_light_from_view(self):
         from engine.viewer.shadows import affine, camera_light_direction
-        matrix = core.CMatrix()
+        matrix = core.Matrix()
         direction = camera_light_direction(self.view.camera, affine(matrix))
         self.configure_shadows(True)
         self.view.shadow_direction = direction

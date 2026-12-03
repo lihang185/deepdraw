@@ -8,7 +8,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-set "PATH=C:\python\Python38;C:\python\Python38\Scripts;%PATH%"
+set "PATH=C:\python\Python312;C:\python\Python312\Scripts;%PATH%"
 
 echo.
 echo Project: %CD%

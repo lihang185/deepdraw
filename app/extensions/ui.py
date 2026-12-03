@@ -1,7 +1,8 @@
-from PySide2 import QtCore
-from PySide2 import QtGui
-from PySide2.QtWidgets import QToolBar, QAction, QMessageBox
-from PySide2.QtCore import Slot
+from PySide6 import QtCore
+from PySide6 import QtGui
+from PySide6.QtWidgets import QToolBar, QMessageBox
+from PySide6.QtGui import QAction
+from PySide6.QtCore import Slot
 
 class UICommand(QAction):
     def __init__(self, parent, callback):

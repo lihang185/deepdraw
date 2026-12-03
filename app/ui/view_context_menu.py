@@ -13,8 +13,8 @@ class ViewContextMenu(QtWidgets.QMenu, Ui_ViewContextMenu):
         # Snapshot while authorized; no native handles survive the menu event loop.
         self.object_text = '\n\n'.join(str(entity) for entity in entities)
         self.actionObjectProperties.setEnabled(bool(entities))
-        components = bool(entities) and all(isinstance(e, core.CComponentInstance) for e in entities)
-        faces = bool(entities) and all(isinstance(e, core.CFace) for e in entities)
+        components = bool(entities) and all(isinstance(e, core.ComponentInstance) for e in entities)
+        faces = bool(entities) and all(isinstance(e, core.Face) for e in entities)
         self.actionFlipFace.setVisible(faces)
         from engine.tools.tool_texture import has_texture
         textured = faces and len(entities) == 1 and has_texture(entities[0])
@@ -37,7 +37,7 @@ class ViewContextMenu(QtWidgets.QMenu, Ui_ViewContextMenu):
         return []
 
     def resolve_instances(self):
-        return self.resolve_entities(core.CComponentInstance)
+        return self.resolve_entities(core.ComponentInstance)
 
     @QtCore.Slot()
     @human_callback
@@ -46,7 +46,7 @@ class ViewContextMenu(QtWidgets.QMenu, Ui_ViewContextMenu):
 
     def activate_texture_tool(self, tool_class, rotate_once=False):
         try:
-            dd, faces = self.resolve_entities(core.CFace)
+            dd, faces = self.resolve_entities(core.Face)
             from engine.tools.tool_texture import has_texture
             if len(faces) != 1 or not has_texture(faces[0]):
                 raise ValueError('请选择一个带贴图的面')
@@ -93,7 +93,7 @@ class ViewContextMenu(QtWidgets.QMenu, Ui_ViewContextMenu):
     @human_callback
     def on_actionFlipFace_triggered(self):
         try:
-            dd, faces = self.resolve_entities(core.CFace)
+            dd, faces = self.resolve_entities(core.Face)
             with dd.edit.operation('翻转面'):
                 for face in faces:
                     dd.edit.touch(dd.wrap(face.GetParentComponent()))
@@ -166,4 +166,4 @@ class ViewContextMenu(QtWidgets.QMenu, Ui_ViewContextMenu):
     @human_callback
     def on_actionObjectProperties_triggered(self):
         if self.actionObjectProperties.isEnabled() and self.view.allow_tool_input():
-            ObjectPropertiesDialog(self.view, self.object_text).exec_()
+            ObjectPropertiesDialog(self.view, self.object_text).exec()

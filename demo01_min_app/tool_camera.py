@@ -1,6 +1,6 @@
 import math
-from PySide2.QtGui import QVector3D
-from PySide2.QtCore import Qt
+from PySide6.QtGui import QVector3D
+from PySide6.QtCore import Qt
 
 import core
 

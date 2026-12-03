@@ -10,7 +10,7 @@ from .transaction_tool import TransactionTool
 class EraseTool(TransactionTool):
     def activate(self):
         self.cancel_preview()
-        self.pick_helper = core.CPickHelper(self.view.view_proxy)
+        self.pick_helper = core.PickResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
         self.view.setStatusBar('擦除：按住左键划过边或参考线，松开确认；Ctrl 按住时平滑边；Esc 取消；组件请先双击进入')
 
@@ -36,7 +36,7 @@ class EraseTool(TransactionTool):
         component = self.view.model.GetActiveComponent()
         if not hit_in_active(self.view,hit) or hit.e.GetParentComponent() != component:
             return
-        if not isinstance(hit.e, (core.CEdge, core.CGuideLine)):
+        if not isinstance(hit.e, (core.Edge, core.GuideLine)):
             return
         self.view.model.SetSelection([hit.e])
         self.view.model.AddCurveEdgesToSelection()
@@ -45,7 +45,7 @@ class EraseTool(TransactionTool):
         for entity in selected:
             if not entity.IsMarkedDeleted() and entity.GetParentComponent() == component:
                 if smooth:
-                    if isinstance(entity,core.CEdge):
+                    if isinstance(entity,core.Edge):
                         entity.SetSmooth(True)
                         entity.SetSoft(True)
                 else:entity.Erase(component)

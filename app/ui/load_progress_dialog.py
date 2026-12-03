@@ -28,7 +28,7 @@ class LoadProgressDialog(QtWidgets.QDialog, Ui_LoadProgressDialog):
         self.initialize_requested = False
         self.choice_loop = QtCore.QEventLoop(self)
         try:
-            self.choice_loop.exec_()
+            self.choice_loop.exec()
             return self.initialize_requested
         finally:
             self.choice_loop.deleteLater()

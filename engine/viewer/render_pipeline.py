@@ -21,7 +21,7 @@ Print_Time = False
 def visible_entity(entity):
     if entity.IsMarkedDeleted() or entity.IsHide():
         return False
-    if isinstance(entity,(core.CGuideLine,core.CSectionPlane)):
+    if isinstance(entity,(core.GuideLine,core.SectionPlane)):
         return True
     layer = entity.GetLayer()
     return layer is None or (not layer.IsMarkedDeleted() and not layer.is_hide)
@@ -172,7 +172,7 @@ class RenderComponent:
         dict_mats = {}
         
         for e in (node.entities if hasattr(node, 'entities') else comp.EnumEntities()):
-            if type(e) is core.CFace and visible_entity(e):
+            if type(e) is core.Face and visible_entity(e):
                 #if e.GetHidden(): continue
 
                 mtl = e.GetMaterial() or node.mtl
@@ -201,7 +201,7 @@ class RenderComponent:
         if inst and inst.is_image:
             return
         for e in (node.entities if hasattr(node, 'entities') else node.comp.EnumEntities()):
-            if type(e) is core.CEdge and visible_entity(e):
+            if type(e) is core.Edge and visible_entity(e):
                 edge_ls.append(e)
         if edge_ls:
             self.add_edges(edge_ls, node.matrix)
@@ -442,10 +442,10 @@ class RenderPipeline(core.IChangeListener):
         #self.open_inst = self.get_root()
 
     def add_new_instance(self, comp_def):
-        fac = core.CEntityFactory(self.model)
+        fac = core.EntityFactory(self.model)
         inst = fac.NewComponentInstance()
-        tm = core.CMatrix()
-        tm.SetRow(3, core.CVector3D(0, 0, 0))
+        tm = core.Matrix()
+        tm.SetRow(3, core.Vector3D(0, 0, 0))
         inst.SetTransform(tm)
         inst.SetMaterial(None)
         inst.SetDefinition(comp_def)
@@ -497,7 +497,7 @@ class RenderPipeline(core.IChangeListener):
         the general recursive enumerator unchanged for batching and other users.
         """
         children = {}
-        identity = core.CMatrix()
+        identity = core.Matrix()
         stack = [(None, self.top_comp, None)]
         while stack:
             path, comp, material = stack.pop()
@@ -570,22 +570,22 @@ class RenderPipeline(core.IChangeListener):
         
         orig, dir, end = self.view.ComputeCameraRay(x-(width/2), y)
         normal = dir.Cross(camera_up)
-        p1 = core.CPlane(normal, orig)
+        p1 = core.Plane(normal, orig)
         
         orig, dir, end = self.view.ComputeCameraRay(x+(width/2), y)
         normal = camera_up.Cross(dir)
-        p2 = core.CPlane(normal, orig)
+        p2 = core.Plane(normal, orig)
         
         orig, dir, end = self.view.ComputeCameraRay(x, y-(height/2))
         normal = dir.Cross(camera_right)
-        p3 = core.CPlane(normal, orig)
+        p3 = core.Plane(normal, orig)
         
         orig, dir, end = self.view.ComputeCameraRay(x, y+(height/2))
         normal = camera_right.Cross(dir)
-        p4 = core.CPlane(normal, orig)
+        p4 = core.Plane(normal, orig)
 
         orig, dir, end = self.view.ComputeCameraRay(x, y)
-        p5 = core.CPlane(dir, orig)
+        p5 = core.Plane(dir, orig)
         #p6 = plane_from_normal_point(-dir, end)
         
         geomfilter = render_backend.ViewClip(p1, p2, p3, p4, p5)
@@ -703,7 +703,7 @@ class RenderPipeline(core.IChangeListener):
         active = self.model.GetActiveComponent()
         section_key = (active, self.resource_revision)
         if getattr(self, '_section_entities_key', None) != section_key:
-            self._section_entities = tuple(e for e in active.EnumEntities() if isinstance(e, core.CSectionPlane))
+            self._section_entities = tuple(e for e in active.EnumEntities() if isinstance(e, core.SectionPlane))
             self._section_entities_key = section_key
         sections = [e for e in self._section_entities if visible_entity(e)]
         self.section_limit = int(gl.glGetIntegerv(gl.GL_MAX_CLIP_PLANES))
@@ -775,7 +775,7 @@ class RenderPipeline(core.IChangeListener):
         self.SetLighting(True, gl)
         if shadow:
             from .shadows import affine
-            world_from_frame = affine(core.CMatrix())
+            world_from_frame = affine(core.Matrix())
             shadow.set_light(self, world_from_frame)
         self.default_material.Bind()
 
@@ -829,12 +829,12 @@ class RenderPipeline(core.IChangeListener):
         #  绘制BoundingBox
         #==============
         for e in self.model.GetSelection():
-            if type(e) is core.CComponentInstance:
+            if type(e) is core.ComponentInstance:
                 if not visible_entity(e):continue
                 box=e.GetDefinition().GetBoundingBox()
                 matrix=active_matrix(self.view).Multiply(e.GetTransform().Multiply(e.GetAnimationTransform()))
                 # Selection geometry belongs to the active component; render in world.
-                points=[matrix.Transform(core.CVector3D(x,y,z))
+                points=[matrix.Transform(core.Vector3D(x,y,z))
                         for x in (box.min_x,box.max_x) for y in (box.min_y,box.max_y)
                         for z in (box.min_z,box.max_z)]
                 gl.glPushAttrib(gl.GL_CURRENT_BIT | gl.GL_LINE_BIT | gl.GL_DEPTH_BUFFER_BIT)
@@ -923,7 +923,7 @@ class RenderPipeline(core.IChangeListener):
         gl.glVertex3d(p.x,  p.y,  p.z+S*4 )
         gl.glEnd()
         
-        pt = core.CVector3D(target.x, target.y, target.z)
+        pt = core.Vector3D(target.x, target.y, target.z)
         pt.z +=  S*4 + S*0.5
         overlays.draw_diamond(gl, pt, S * 0.5)
 
@@ -949,7 +949,7 @@ class RenderPipeline(core.IChangeListener):
                    and not self._changed_instances else None)
             nodes = (reuse.changed_branch_nodes(self,changes) if reuse is not None else
                      list(self.world_scene_nodes() if getattr(self.view, 'python_scene_fast_path', True)
-                          else self.RecursiveRnumInstance(None, self.top_comp, core.CMatrix(), None)))
+                          else self.RecursiveRnumInstance(None, self.top_comp, core.Matrix(), None)))
             timings['enumerate_ms'] = (time.perf_counter()-stamp)*1000
             stamp = time.perf_counter()
             self._world_scene = render_backend.WorldScene(self, nodes,reuse=reuse)
@@ -1036,7 +1036,7 @@ class RenderPipeline(core.IChangeListener):
                 component.dirty = False
                 return component
             component.clear_geom()
-            component.add_node(self.InstancePathNode(None, comp, core.CMatrix(), None))
+            component.add_node(self.InstancePathNode(None, comp, core.Matrix(), None))
             component.build(self.view.gl)
         return component
 
@@ -1045,9 +1045,9 @@ class RenderPipeline(core.IChangeListener):
         if comp not in self._initial_geometry:
             groups, edges = {}, []
             for entity in comp.EnumEntities():
-                if type(entity) is core.CFace and visible_entity(entity):
+                if type(entity) is core.Face and visible_entity(entity):
                     groups.setdefault(entity.GetMaterial(), []).append(entity)
-                elif type(entity) is core.CEdge and visible_entity(entity):
+                elif type(entity) is core.Edge and visible_entity(entity):
                     edges.append(entity)
             self._initial_geometry[comp] = groups, edges
         return self._initial_geometry[comp]
@@ -1221,7 +1221,7 @@ class RenderPipeline(core.IChangeListener):
         revision = getattr(cache, 'section_geometry_revision', 0)
         if getattr(cache, '_guide_revision', None) != revision:
             cache._guide_lines = tuple((tuple(e.orig.ToTuple()), tuple(e.dir.ToTuple()))
-                for e in comp.EnumEntities() if isinstance(e, core.CGuideLine) and visible_entity(e))
+                for e in comp.EnumEntities() if isinstance(e, core.GuideLine) and visible_entity(e))
             cache._guide_revision = revision
         return cache._guide_lines
 
@@ -1256,7 +1256,7 @@ class RenderPipeline(core.IChangeListener):
             gl.glLineStipple(1, 0x0707)
             gl.glEnable(gl.GL_LINE_STIPPLE)
             for origin, direction in guides:
-                overlays.draw_guide(gl, core.CVector3D(*origin), core.CVector3D(*direction), 2000)
+                overlays.draw_guide(gl, core.Vector3D(*origin), core.Vector3D(*direction), 2000)
         finally:
             gl.glPopAttrib()
 
@@ -1288,7 +1288,7 @@ class RenderPipeline(core.IChangeListener):
 
     def draw_face_selection(self, gl, stencil=False):
         faces = [e for e in self.model.GetSelection()
-                 if type(e) is core.CFace and visible_entity(e)]
+                 if type(e) is core.Face and visible_entity(e)]
         if not faces:
             return
         gl.glPushAttrib(gl.GL_ENABLE_BIT | gl.GL_CURRENT_BIT | gl.GL_POLYGON_BIT |
@@ -1320,7 +1320,7 @@ class RenderPipeline(core.IChangeListener):
         gl.glLineWidth(2)
         gl.glColor3f(0, 0, 1)
         gl.glBegin(gl.GL_LINES)
-        for e in filter(lambda e:type(e) is core.CEdge and visible_entity(e), selection):
+        for e in filter(lambda e:type(e) is core.Edge and visible_entity(e), selection):
             v1 = e.GetStartVertex()
             v2 = e.GetEndVertex()
             gl.glVertex3f(v1.p.x, v1.p.y, v1.p.z )
@@ -1342,7 +1342,7 @@ class RenderPipeline(core.IChangeListener):
         #
         gl.glLineWidth(2)
         gl.glColor3f(0.0, 0.0, 1.0)
-        for e in filter(lambda e:type(e) is core.CGuideLine and visible_entity(e), selection):
+        for e in filter(lambda e:type(e) is core.GuideLine and visible_entity(e), selection):
             overlays.draw_guide(gl, e.orig, e.dir, 2000)
         gl.glLineWidth(1)
         gl.glDisable(gl.GL_LINE_STIPPLE)

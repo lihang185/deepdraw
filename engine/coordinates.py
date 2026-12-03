@@ -5,8 +5,8 @@ import numpy as np
 
 
 def affine(matrix):
-    origin = matrix.Transform(core.CVector3D())
-    columns = [matrix.Transform(core.CVector3D(*p))-origin
+    origin = matrix.Transform(core.Vector3D())
+    columns = [matrix.Transform(core.Vector3D(*p))-origin
                for p in ((1,0,0),(0,1,0),(0,0,1))]
     result = np.eye(4)
     result[:3,:3] = np.array([p.ToTuple() for p in columns]).T
@@ -20,23 +20,23 @@ def inverse_matrix(matrix):
         values = np.linalg.inv(affine(matrix))
     except np.linalg.LinAlgError:
         raise ValueError('当前组件矩阵不可逆，无法转换拾取坐标')
-    result = core.CMatrix()
+    result = core.Matrix()
     for i in range(3):
-        result.SetAxis(i,core.CVector3D(*values[:3,i]))
-    result.SetRow(3,core.CVector3D(*values[:3,3]))
+        result.SetAxis(i,core.Vector3D(*values[:3,i]))
+    result.SetRow(3,core.Vector3D(*values[:3,3]))
     return result
 
 
 def transform_plane(matrix, plane):
     equation = np.linalg.solve(affine(matrix).T,[plane.x,plane.y,plane.z,plane.w])
     equation /= np.linalg.norm(equation[:3])
-    return core.CPlane.Load(*equation)
+    return core.Plane.Load(*equation)
 
 
 def transform_bounds(matrix, box):
     if box is None:return None
     from itertools import product
-    points = [matrix.Transform(core.CVector3D(*p)).ToTuple()
+    points = [matrix.Transform(core.Vector3D(*p)).ToTuple()
               for p in product(*zip(box['min'],box['max']))]
     lo = [min(p[i] for p in points) for i in range(3)]
     hi = [max(p[i] for p in points) for i in range(3)]
@@ -51,7 +51,7 @@ def hit_in_active(view, hit):
     """A shared definition is editable only through the opened occurrence."""
     if hit is None:return False
     active = view.model.GetActiveComponentPath()
-    path = [e.GetID() for e in hit.inst_path if isinstance(e,core.CComponentInstance)]
+    path = [e.GetID() for e in hit.inst_path if isinstance(e,core.ComponentInstance)]
     prefix = [active.Get(i).GetID() for i in range(active.Length())]
     return path[:len(prefix)] == prefix
 
@@ -66,7 +66,7 @@ def to_local(view, point):
 
 def local_vector(view, vector):
     inverse = inverse_matrix(active_matrix(view))
-    return inverse.Transform(vector)-inverse.Transform(core.CVector3D())
+    return inverse.Transform(vector)-inverse.Transform(core.Vector3D())
 
 
 def local_plane(view, plane):
@@ -75,7 +75,7 @@ def local_plane(view, plane):
 
 def local_ray(view, x, y):
     ray = view.ComputePickRay(x, y)
-    return core.CStraightLine(to_local(view, ray.PointAt(0)),
+    return core.StraightLine(to_local(view, ray.PointAt(0)),
                               local_vector(view, ray.dir).Normalized())
 
 
@@ -93,7 +93,7 @@ def local_drawing(view, gl):
     try:
         matrix = active_matrix(view)
         gl.glMultMatrixd(gl_matrix(matrix))
-        x, y, z = (matrix.Transform(core.CVector3D(*p))-matrix.Transform(core.CVector3D())
+        x, y, z = (matrix.Transform(core.Vector3D(*p))-matrix.Transform(core.Vector3D())
                    for p in ((1,0,0),(0,1,0),(0,0,1)))
         gl.glFrontFace(gl.GL_CW if x.Cross(y).Dot(z)<0 else gl.GL_CCW)
         yield
@@ -104,7 +104,7 @@ def local_drawing(view, gl):
 
 def world_vector(view, vector):
     matrix=active_matrix(view)
-    return matrix.Transform(vector)-matrix.Transform(core.CVector3D())
+    return matrix.Transform(vector)-matrix.Transform(core.Vector3D())
 
 
 def world_length(view, vector):

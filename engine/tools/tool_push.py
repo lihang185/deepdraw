@@ -25,7 +25,7 @@ class PushTool(core.IBaseTool):
         self.cancel_preview()
         self.face = None
         self.distance = 0.0
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
 
     def deactivate(self):
@@ -35,7 +35,7 @@ class PushTool(core.IBaseTool):
 
     def on_left_button_down(self, pos, mod):
         if self.face is None:
-            pick = core.CPickHelper(self.view.view_proxy)
+            pick = core.PickResolver(self.view.view_proxy)
             pick.SinglePick(pos.x(), pos.y(), 9, None, True)
             hit = pick.PickedFace()
             if not hit_in_active(self.view,hit) or hit.e.GetParentComponent() != self.view.model.GetActiveComponent():
@@ -131,8 +131,8 @@ class PushTool(core.IBaseTool):
                 self.view.setStatusBar('推拉吸附距离：%.3f；单击确认，Esc 取消' % (world_length(self.view,self.direction)*distance))
                 return
         ray = local_ray(self.view,pos.x(), pos.y())
-        axis = core.CStraightLine(self.origin, self.direction)
-        ok, distance, unused = core.CStraightLine.ComputeNearestPoint(axis, ray)
+        axis = core.StraightLine(self.origin, self.direction)
+        ok, distance, unused = core.StraightLine.ComputeNearestPoint(axis, ray)
         if ok:
             from engine.units import snap_integer
             distance = snap_integer(distance)

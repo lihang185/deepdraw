@@ -5,13 +5,13 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from engine import core,model_files,serialization
 models=[]
 try:
- m=core.CModel();models.append(m);m.Activate();core.set_active_model(m)
+ m=core.Model();models.append(m);m.Activate();core.set_active_model(m)
  m.GetTopComponent().description='DAI only'
  with tempfile.TemporaryDirectory() as folder:
   for native in (False,True):
    path=Path(folder)/('native.dim' if native else 'pickle.dim')
    model_files.save_sketchup_model(m,str(path),native=native)
-   n=core.CModel();models.append(n);model_files.load_sketchup_model(n,str(path))
+   n=core.Model();models.append(n);model_files.load_sketchup_model(n,str(path))
    assert n.GetTopComponent().description=='DAI only'
   for reader in (model_files.load_sketchup_model,model_files.load_sketchup_model_as_component,serialization.load_sketchup_model):
    try:reader(m,str(Path(folder)/'old.dai'))

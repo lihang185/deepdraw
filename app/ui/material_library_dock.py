@@ -65,7 +65,7 @@ class MaterialLibraryDock(QtWidgets.QDockWidget, Ui_MaterialLibraryDock):
             if dd.edit.active is not None:
                 raise RuntimeError('请先确认或取消当前放置/编辑操作')
             if asset is None:
-                names = {dd.model.getMaterial(i).name for i in range(dd.model.getNumMaterials())}
+                names = {dd.model.GetMaterial(i).name for i in range(dd.model.GetNumMaterials())}
                 name, number = '新建材质', 1
                 while name in names:
                     number += 1
@@ -73,8 +73,8 @@ class MaterialLibraryDock(QtWidgets.QDockWidget, Ui_MaterialLibraryDock):
                 asset = dict(kind='material', name=name, properties=dict(name=name, color=[255, 255, 255]))
             with dd.edit.operation('新建材质 ' + asset['name']):
                 result = dd.assets.create_material(asset)
-            material = next(dd.model.getMaterial(i) for i in range(dd.model.getNumMaterials())
-                            if dd.model.getMaterial(i).GetID() == result['material_id'])
+            material = next(dd.model.GetMaterial(i) for i in range(dd.model.GetNumMaterials())
+                            if dd.model.GetMaterial(i).GetID() == result['material_id'])
             from engine.tools.tool_brush import BrushTool
             self.host.activate_tool(BrushTool)
             self.host.view.active_tool.set_material(material)
@@ -127,9 +127,9 @@ class MaterialLibraryDock(QtWidgets.QDockWidget, Ui_MaterialLibraryDock):
             dd = self.host.editing
             if asset.get('session_token') != dd.token:
                 raise ValueError('场景已切换，请重新拾取材质')
-            material = next((dd.model.getMaterial(i) for i in range(dd.model.getNumMaterials())
-                             if dd.model.getMaterial(i).GetID() == asset['material_id']
-                             and not dd.model.getMaterial(i).IsMarkedDeleted()), None)
+            material = next((dd.model.GetMaterial(i) for i in range(dd.model.GetNumMaterials())
+                             if dd.model.GetMaterial(i).GetID() == asset['material_id']
+                             and not dd.model.GetMaterial(i).IsMarkedDeleted()), None)
             if material is None:
                 self.clear_scene_material()
                 raise ValueError('材质已失效，请重新拾取')
@@ -139,8 +139,8 @@ class MaterialLibraryDock(QtWidgets.QDockWidget, Ui_MaterialLibraryDock):
                 result = dd.assets.update_material(material.GetID(), changes)
             self.host.view.MarkDirty()
             self.host.view.update()
-            material = next(dd.model.getMaterial(i) for i in range(dd.model.getNumMaterials())
-                            if dd.model.getMaterial(i).GetID() == result['material_id'])
+            material = next(dd.model.GetMaterial(i) for i in range(dd.model.GetNumMaterials())
+                            if dd.model.GetMaterial(i).GetID() == result['material_id'])
             brush = self.host.view.active_tool
             if getattr(brush, 'material_id', None) == asset['material_id']:
                 brush.material_id = material.GetID()

@@ -4,8 +4,8 @@ import sys
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from PySide2.QtWidgets import QApplication
-from PySide2.QtGui import QVector3D, QVector4D
+from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QVector3D, QVector4D
 from engine.viewer.view3d import View3D, SuCamera
 
 

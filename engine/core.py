@@ -9,72 +9,72 @@ core = editor2
 
 
 #Entity
-CVector2D = editor2.CVector2D
-CVector3D = editor2.CVector3D
-CPlane = editor2.CPlane
-CMatrix33 = editor2.CMatrix33
-CMatrix = editor2.CMatrix
-CBoundingBox = editor2.CBoundingBox
-CBounds2D = editor2.CBounds2D
-CSectionPlane = editor2.CSectionPlane
-CLayer = editor2.CLayer
-CStraightLine = editor2.CStraightLine
+Vector2D = editor2.Vector2D
+Vector3D = editor2.Vector3D
+Plane = editor2.Plane
+Matrix33 = editor2.Matrix33
+Matrix = editor2.Matrix
+BoundingBox = editor2.BoundingBox
+Bounds2D = editor2.Bounds2D
+SectionPlane = editor2.SectionPlane
+Layer = editor2.Layer
+StraightLine = editor2.StraightLine
 
-CEntity = editor2.CEntity
+Entity = editor2.Entity
 ValidityMessage = editor2.ValidityMessage
-CDrawingElement = editor2.CDrawingElement
-CEntityCollector = editor2.CEntityCollector
-if not hasattr(editor2, "CEntityFactory"):
+DrawingElement = editor2.DrawingElement
+EntityCollector = editor2.EntityCollector
+if not hasattr(editor2, "EntityFactory"):
     raise ImportError(
-        "DeepDraw requires a native binding with CEntityFactory. "
+        "DeepDraw requires a native binding with EntityFactory. "
         "Update the editor2 binary for this Python version; "
-        "the updated Python 3.8 binding can be used in the meantime."
+        "the updated Python 3.12 binding can be used in the meantime."
     )
-CEntityFactory = editor2.CEntityFactory
-CMergeController = editor2.CMergeController
-CMergeEvent = editor2.CMergeEvent
-CMergeEventManager = editor2.CMergeEventManager
-CMergeEventIntersect = editor2.CMergeEventIntersect
-CMergeEventSplitEdge = editor2.CMergeEventSplitEdge
-if hasattr(editor2, 'CMergeEventSplitFace'):
-    CMergeEventSplitFace = editor2.CMergeEventSplitFace
-CMergeEventFindFace = editor2.CMergeEventFindFace
-CMergeEventFaceAddHole = editor2.CMergeEventFaceAddHole
-CMergeEventFaceRemoveHole = editor2.CMergeEventFaceRemoveHole
-CMergeEventFaceCombineTwoLoop = editor2.CMergeEventFaceCombineTwoLoop
+EntityFactory = editor2.EntityFactory
+MergeOperation = editor2.MergeOperation
+MergeEvent = editor2.MergeEvent
+MergeEventManager = editor2.MergeEventManager
+MergeEventIntersect = editor2.MergeEventIntersect
+MergeEventSplitEdge = editor2.MergeEventSplitEdge
+if hasattr(editor2, 'MergeEventSplitFace'):
+    MergeEventSplitFace = editor2.MergeEventSplitFace
+MergeEventFindFace = editor2.MergeEventFindFace
+MergeEventFaceAddHole = editor2.MergeEventFaceAddHole
+MergeEventFaceRemoveHole = editor2.MergeEventFaceRemoveHole
+MergeEventFaceCombineTwoLoop = editor2.MergeEventFaceCombineTwoLoop
 IChangeListener = editor2.IChangeListener
-CVertex = editor2.CVertex
-CEdge = editor2.CEdge
-CCurve = editor2.CCurve
-CEdgeUse = editor2.CEdgeUse
-CLoop = editor2.CLoop
-CFace = editor2.CFace
+Vertex = editor2.Vertex
+Edge = editor2.Edge
+Curve = editor2.Curve
+EdgeRef = editor2.EdgeRef
+Loop = editor2.Loop
+Face = editor2.Face
 
-CCircle3d = editor2.CCircle3d
-CArc3d = editor2.CArc3d
-CArcCurve = editor2.CArcCurve
+Circle3d = editor2.Circle3d
+Arc3d = editor2.Arc3d
+ArcCurve = editor2.ArcCurve
 
 TriangleMesh = editor2.TriangleMesh
 UVHelper = editor2.UVHelper
-CFaceTextureCoords = editor2.CFaceTextureCoords
-CGuideLine = editor2.CGuideLine
+FaceTextureCoords = editor2.FaceTextureCoords
+GuideLine = editor2.GuideLine
 #CGuidePoint
-CDib = editor2.CDib
-CTexture = editor2.CTexture
-CMaterial = editor2.CMaterial
-CComponent = editor2.CComponent
-CComponentDefinition = editor2.CComponentDefinition
-CComponentInstance = editor2.CComponentInstance
-CModel = editor2.CModel
-CModelData = editor2.CModelData
+FileBlock = editor2.FileBlock
+Texture = editor2.Texture
+Material = editor2.Material
+Component = editor2.Component
+ComponentDefinition = editor2.ComponentDefinition
+ComponentInstance = editor2.ComponentInstance
+Model = editor2.Model
+ModelData = editor2.ModelData
 
 
 IView = editor2.IView
 IBaseTool = editor2.IBaseTool
 IEntityFilter = editor2.IEntityFilter
 
-CPickHelper = editor2.CPickHelper
-CInputPointFinder = editor2.CInputPointFinder
+PickResolver = editor2.PickResolver
+InputSnapResolver = editor2.InputSnapResolver
 
 
 #import ui_manager 
@@ -89,13 +89,13 @@ class PressState:
     press_second = 2
 
 def gEnableUndo():
-    m = CEntity.GetUndoManager()
+    m = Entity.GetUndoManager()
     if m:
-        return CEntity.IsUndoEnabled()
+        return Entity.IsUndoEnabled()
     return False
 
 def gUndoManager():
-    return CEntity.GetUndoManager()
+    return Entity.GetUndoManager()
 
 def EnumTrianglesOfTriMesh(triMesh):
     num = triMesh.GetNumTriangles()
@@ -108,7 +108,7 @@ def EnumTriangles(comp):
     count = comp.GetNumEntities()
     for i in range(count):
         e = comp.GetEntity(i)
-        if type(e) is CFace:
+        if type(e) is Face:
             triMesh = e.GetTriangleMesh()
             for triangle in EnumTrianglesOfTriMesh(triMesh):
                 ##############

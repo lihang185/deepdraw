@@ -78,7 +78,7 @@
     "OTHERTOOLSPARMS": {},
     "PACKAGERSPARMS": {},
     "PROGLANGUAGE": "Python3",
-    "PROJECTTYPE": "PySide2",
+    "PROJECTTYPE": "PySide6",
     "PROJECTTYPESPECIFICDATA": {},
     "PROTOCOLS": [],
     "RCCPARAMS": {
@@ -219,7 +219,11 @@
       "tests/check_native_v2_curves_layers.py",
       "tests/check_scene_file_layers.py",
       "tests/run_checks.py",
-      "assets/resources_rc.py"
+      "assets/resources_rc.py",
+      "engine/model_data.py",
+      "scripts/upgrade_dim.py",
+      "scripts/regenerate_native_dim.py",
+      "scripts/test_dim_upgrade.py"
     ],
     "SPELLEXCLUDES": "",
     "SPELLLANGUAGE": "en_US",

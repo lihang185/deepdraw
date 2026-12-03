@@ -49,7 +49,7 @@ class Entity:
 
     @property
     def definition(self):
-        if not isinstance(self.native, core.CComponentInstance):
+        if not isinstance(self.native, core.ComponentInstance):
             raise TypeError('Only instances have definitions')
         return Container(self.session, self.native.GetDefinition())
 
@@ -89,7 +89,7 @@ class Scene:
         comp = self.session.single(definition)
         containers = [self.session.model.GetTopComponent()] + list(self.session.model.GetDefinitionList())
         return Selection(self.session, [e for c in containers if not c.IsMarkedDeleted() for e in c.EnumEntities()
-                         if isinstance(e,core.CComponentInstance) and e.GetDefinition()==comp])
+                         if isinstance(e,core.ComponentInstance) and e.GetDefinition()==comp])
 
 
     def name(self, name, members, container=None):
@@ -98,9 +98,9 @@ class Scene:
         entities = self.session.unwrap(members)
         # Internal entities (vertices, edge uses, loops) require the collector.
         native = container.native
-        collector = core.CEntityCollector(native)
+        collector = core.EntityCollector(native)
         for e in entities:
-            found = native.GetEntityById(e.GetID()) if isinstance(e, core.CDrawingElement) else collector.FindEntityByID(e.GetID())
+            found = native.GetEntityById(e.GetID()) if isinstance(e, core.DrawingElement) else collector.FindEntityByID(e.GetID())
             if found != e:
                 raise ValueError('Named member is not indexed in the target container')
         self.session.metadata.assign(native, name, entities)
@@ -111,7 +111,7 @@ class Scene:
         self.session.edit.require_operation()
         native = self.session.single(target)
         self.session.edit.touch(target)
-        if isinstance(native, core.CComponentDefinition):
+        if isinstance(native, core.ComponentDefinition):
             native.description = str(text)
         else:
             raise TypeError('Descriptions belong to the model or component definition')

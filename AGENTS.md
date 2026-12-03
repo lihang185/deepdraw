@@ -12,16 +12,16 @@ backup ../editor_dist_old. No runtime or build dependency may refer to the AI cl
   Ui_*.py or resources_rc.py. Named Qt slots stay on the concrete QObject class.
 - editing/ contains the human transaction/geometry/material APIs. engine/tools/
   contains one implementation per human tool; engine/viewer/ owns rendering.
-- Use CPython 3.8 x64 and the matching engine/native/cp38 binaries.
+- Use CPython 3.12 x64 and the matching engine/native/cp312 binaries.
 - Geometry units are centimetres; display conversion is only at I/O boundaries.
-- Models save as .dim (pickle by default; native v2 for large scenes). Both codecs
+- Models save as .dim (pickle by default; native v3 for large scenes). Both codecs
   are local to this project. Legacy DIM payloads are unsupported. Route by
-  extension and DAI magic; preserve atomic replacement on save. Native v1 is rejected.
+  extension and DAI magic; preserve atomic replacement on save. Older native versions are rejected.
 - Keep engine.serialization's serialized module identity stable for existing DAI
   records. Increment payload version for record changes and retain explicit readers.
 - Model replacement invalidates old bindings/context before releasing native data.
   Preserve undo, preview rollback, layer/section references and selection checks.
-- SKP import runs in an isolated worker using current editor2/CEntityFactory and
+- SKP import runs in an isolated worker using current editor2/EntityFactory and
   writes pickle DAI through engine.model_files. Do not restore sbksueditor,
   binary_file_v2 native modules or the old DeepDrawAPI.dll.
 - SKP conversion uses OpenSKP only. Maintain the binding in native/openskp and
@@ -33,3 +33,12 @@ backup ../editor_dist_old. No runtime or build dependency may refer to the AI cl
 - data/ is user/model library data. runtime/ contains generated diagnostics only.
 - Run python tests/run_checks.py for structural, format and real Qt/OpenGL checks.
   Keep build_base.cmd, packaging/base.spec and SuEditor.epj in sync.
+
+## Qt6 migration status
+
+UI and build configuration target CPython 3.12 x64 / PySide6. Native cp312 binaries
+are deployed; see docs/qt6-migration.md for verified coverage. Do not restore Python 3.8 fallback or claim native regression
+passes from the UI-only form check. See docs/qt6-migration.md.
+
+DIM pickle v5 uses current class loader names and retains explicit v3/v4 readers.
+Native FileIO is an independent local deepdraw_native_fileio.pyd plus deepdraw_fileio.dll.

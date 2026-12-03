@@ -112,7 +112,7 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup><EnginePythonDir Condition="'$(EnginePythonDir)'==''">C:/python/Python38</EnginePythonDir><DeepDrawApiDir Condition="'$(DeepDrawApiDir)'==''">$(ProjectDir)../../native/cp38</DeepDrawApiDir></PropertyGroup><PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+  <PropertyGroup><EnginePythonDir Condition="'$(EnginePythonDir)'==''">C:/python/Python312</EnginePythonDir><DeepDrawApiDir Condition="'$(DeepDrawApiDir)'==''">$(ProjectDir)../../native/cp312</DeepDrawApiDir></PropertyGroup><PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -202,7 +202,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-    <AdditionalDependencies>editor2.cp38-win_amd64.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies><OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile></Link>
+    <AdditionalDependencies>editor2.cp312-win_amd64.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies><OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile></Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -227,7 +227,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>editor2.cp38-win_amd64.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>editor2.cp312-win_amd64.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
     </ItemDefinitionGroup>
@@ -255,7 +255,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>editor2.cp38-win_amd64.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>editor2.cp312-win_amd64.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
     </ItemDefinitionGroup>

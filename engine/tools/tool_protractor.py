@@ -21,16 +21,16 @@ class ProtractorTool(core.IBaseTool):
         super().__init__(view.view_proxy);self.view=view
 
     def activate(self):
-        self.input=core.CInputPointFinder(self.view.view_proxy)
-        self.state=0;self.center=core.CVector3D();self.hover=None
-        self.plane=core.CPlane(self.default_normal(),self.center)
+        self.input=core.InputSnapResolver(self.view.view_proxy)
+        self.state=0;self.center=core.Vector3D();self.hover=None
+        self.plane=core.Plane(self.default_normal(),self.center)
         self.start=None;self.angle=0.;self.angle_snap=False
         self.view.setMouseTracking(True)
         self.view.setStatusBar('量角器：选择中心点，再选择起始方向和结束方向；每 10° 吸附；Esc 重置')
 
     def default_normal(self):
         forward=local_vector(self.view,self.view.GetCameraForward()).Normalized()
-        axes=[core.CVector3D(1,0,0),core.CVector3D(0,1,0),core.CVector3D(0,0,1)]
+        axes=[core.Vector3D(1,0,0),core.Vector3D(0,1,0),core.Vector3D(0,0,1)]
         return max(axes,key=lambda n:abs(n.Dot(forward)))
 
     def deactivate(self):self.view.setMouseTracking(False)
@@ -43,8 +43,8 @@ class ProtractorTool(core.IBaseTool):
         if self.state in (0,3):
             hit=self.input.pick_helper.PickedFace()
             normal=(local_plane(self.view,self.input.pick_helper.GetFacePlane()).GetNormal()
-                    if hit is not None and isinstance(hit.e,core.CFace) else self.default_normal())
-            self.plane=core.CPlane(normal.Normalized(),point)
+                    if hit is not None and isinstance(hit.e,core.Face) else self.default_normal())
+            self.plane=core.Plane(normal.Normalized(),point)
             return point,False
         exact=self.input.snap_type in EXACT
         if exact and abs(self.plane.ProjPoint(point))<.001:return point,True

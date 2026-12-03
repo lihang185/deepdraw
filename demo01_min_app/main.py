@@ -1,6 +1,10 @@
 import sys
-from PySide2 import QtWidgets
-from PySide2.QtCore import Slot
+import ast
+import pprint
+from PySide6.QtGui import QCursor, QVector3D
+from engine import model_files
+from PySide6 import QtWidgets
+from PySide6.QtCore import Slot
 from Ui_main_window import Ui_MainWindow
 
 import core
@@ -32,8 +36,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.view.SetActiveTool(self.select_tool)
         
         try:
-            hwnd = int(self.winId())
-            core.license.start(hwnd, "1.0")
+            #hwnd = int(self.winId())
+            core.license.start_with_title("DeepDraw HMI v1.0", "1.0")
         except core.license.LicenseError:
             QtWidgets.QMessageBox.critical(
                 self,
@@ -52,7 +56,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         super().closeEvent(event)
     
     def init_empty_model(self):
-        model = core.CModel()
+        model = core.Model()
         model.Activate()
         model.EnableUndo()
         core.set_active_model(model)
@@ -111,10 +115,10 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         model = core.active_model()
         comp = model.GetActiveComponent()
         
-        p1 = core.CVector3D(10, 10, 0)
-        p2 = core.CVector3D(200, 10, 0)
-        p3 = core.CVector3D(200, 200, 0)
-        p4 = core.CVector3D(10, 200, 0)
+        p1 = core.Vector3D(10, 10, 0)
+        p2 = core.Vector3D(200, 10, 0)
+        p3 = core.Vector3D(200, 200, 0)
+        p4 = core.Vector3D(10, 200, 0)
         
         edge1 = comp.AddLine(p1, p2)
         edge2 = comp.AddLine(p2, p3)
@@ -130,6 +134,92 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
     #==================
     # Menu command
     #==================
+    @Slot()
+    def on_actionDumpCamera_triggered(self):
+        camera = self.view.camera
+        screen = QCursor.pos()
+        mouse = self.view.mapFromGlobal(screen)
+        self.camera_debug_data = {
+            'position': camera.position.toTuple(),
+            'target': camera.target.toTuple(),
+            'up': camera.up.toTuple(),
+            'fov': camera.fov,
+            'mouse': (mouse.x(), mouse.y()),
+            'screen_mouse': (screen.x(), screen.y()),
+            'view_size': (self.view.width(), self.view.height()),
+        }
+        print('camera_debug_data = ' + pprint.pformat(self.camera_debug_data))
+
+    @Slot()
+    def on_actionRestoreCamera_triggered(self):
+        text, ok = QtWidgets.QInputDialog.getMultiLineText(
+            self, "恢复视角并拾取", "粘贴 F5 输出的 camera_debug_data：",
+            pprint.pformat(getattr(self, 'camera_debug_data', {})))
+        if not ok:
+            return
+        try:
+            text = text.strip()
+            if text.startswith('camera_debug_data ='):
+                text = text.split('=', 1)[1].strip()
+            data = ast.literal_eval(text)
+            position = QVector3D(*data['position'])
+            target = QVector3D(*data['target'])
+            up = QVector3D(*data['up'])
+            fov = float(data['fov'])
+            x, y = map(int, data['mouse'])
+            width, height = map(int, data['view_size'])
+            if width <= 0 or height <= 0 or not 0 < fov < 180:
+                raise ValueError('无效的视口大小或视角')
+        except Exception as error:
+            QtWidgets.QMessageBox.warning(self, "调试数据错误", str(error))
+            return
+        self.resize(self.width() + width - self.view.width(),
+                    self.height() + height - self.view.height())
+        camera = self.view.camera
+        camera.position, camera.target, camera.up = position, target, up
+        camera.fov = fov
+        camera.compute()
+        _, self.view.camera_matrix_inv = self.view.ComputeCameraMatrix()
+        self.view.repaint()
+        # Use the same inference and debug drawing as interactive DrawLineTool.
+        self.view.SetActiveTool(self.draw_line_tool)
+        point = self.draw_line_tool.get_point(x, y)
+        self.draw_line_tool.cur_point = point
+        print('DrawLineTool.get_point:', (x, y))
+        print('Position:', (point.x, point.y, point.z))
+        self.view.repaint()
+
+    @Slot()
+    def on_actionOpen_triggered(self):
+        filename, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self, "打开模型", "", "DeepDraw 模型 (*.dim)")
+        if not filename:
+            return
+        self.view.SetActiveTool(self.select_tool)
+        old_model = core.active_model()
+        model = core.Model()
+        model.Activate()
+        try:
+            model_files.load_sketchup_model(model, filename)
+        except Exception as error:
+            model.Release()
+            model.Deactivate()
+            old_model.Activate()
+            QtWidgets.QMessageBox.warning(self, "打开失败", str(error))
+            return
+        self.select_tool.pick_helper.Reset()
+        self.view.ReleaseModel()
+        old_model.DisableUndo()
+        old_model.Release()
+        old_model.Deactivate()
+        model.Activate()
+        model.EnableUndo()
+        core.set_active_model(model)
+        self.view.BindModel(model)
+        self.view.SetActiveTool(self.select_tool)
+        self.view.MarkDirty()
+        self.view.repaint()
+
     @Slot()
     def on_actionDelete_triggered(self):
         model = core.active_model()
@@ -154,4 +244,4 @@ if __name__ == "__main__":
     MainWindow = MainWindow()
     MainWindow.show()
     MainWindow.init_system()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

@@ -13,7 +13,7 @@ class OffsetTool(core.IBaseTool):
         self.start_point_edge = None
         self.offset_points = None
         
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         
         self.view.setMouseTracking(True)
 
@@ -47,7 +47,7 @@ class OffsetTool(core.IBaseTool):
         if not self.offset_points:
             return
             
-        fac = core.CEntityFactory(self.view.model)
+        fac = core.EntityFactory(self.view.model)
             
         self.view.model.UndoManager().StartOperation("Offset")
         
@@ -119,9 +119,9 @@ class OffsetTool(core.IBaseTool):
             edge = eu.GetEdge()
             p1 = edge.GetStartVertex().Pos()
             p2 = edge.GetEndVertex().Pos()
-            line1 = core.CStraightLine.FromEdge(p1, p2 )
+            line1 = core.StraightLine.FromEdge(p1, p2 )
             orig, dir, llen = core.edge_to_ray(eu.GetEdge())
-            ok, s1, s2 = core.CStraightLine.ComputeNearestPoint(line1, pick_ray)
+            ok, s1, s2 = core.StraightLine.ComputeNearestPoint(line1, pick_ray)
             if ok:
                 if s1 < 0: s1 = 0
                 if s1 > llen: s1 = llen
@@ -145,7 +145,7 @@ class OffsetTool(core.IBaseTool):
         line_orig, line_dir = self.compute_line_by_edgeuse(self.start_point_edge)
         
         inner_dir = plane.GetNormal().Cross(line_dir)
-        clip_plane = core.CPlane(inner_dir, line_orig)
+        clip_plane = core.Plane(inner_dir, line_orig)
         dist = clip_plane.ProjPoint(self.point)
         self.offset_length = dist
     
@@ -163,7 +163,7 @@ class OffsetTool(core.IBaseTool):
         dir = diff.Normalized()
         offset_dir = plane.GetNormal().Cross(dir)
         orig = p1.MoveForward(offset_dir, offset)
-        return core.CStraightLine(orig, dir)
+        return core.StraightLine(orig, dir)
         
     def compute_offset(self, offset_length):
         plane = self.target_face.GetPlane()
@@ -176,7 +176,7 @@ class OffsetTool(core.IBaseTool):
             this_line = self.compute_offset_line(eu, offset_length, plane)
             next_line = self.compute_offset_line(eu.Next(), offset_length, plane)
             
-            ok, s1, s2 = core.CStraightLine.ComputeNearestPoint(this_line, next_line)
+            ok, s1, s2 = core.StraightLine.ComputeNearestPoint(this_line, next_line)
             if ok:
                 #assert math.fabs(s1-s2) < EPS
                 point = this_line.PointAt(s1)

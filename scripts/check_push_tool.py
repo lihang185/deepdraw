@@ -12,12 +12,12 @@ h = EditorMainWindow(); h.show()
 errors = []
 def run():
     try:
-        v = h.view; dd = h.editing; V = core.CVector3D
+        v = h.view; dd = h.editing; V = core.Vector3D
         with dd.edit.operation('push fixture'):
             obj = dd.build.component('scaled push')
             edges = dd.build.polyline([(0,0,0),(40,0,0),(40,30,0),(0,30,0)], target=obj.definition, closed=True)
             obj.definition.native.CheckModel([e.native for e in edges], None)
-            matrix = core.CMatrix()
+            matrix = core.Matrix()
             matrix.SetAxis(0,V(2,0,0)); matrix.SetAxis(1,V(0,3,0)); matrix.SetAxis(2,V(0,0,4))
             obj.native.SetTransform(matrix); dd.edit.touch(obj)
         v.camera.position=QtGui.QVector3D(160,-240,280)
@@ -41,7 +41,7 @@ def run():
         direction=t.direction
         t.enterValue(10)
         assert not t.is_begin, messages
-        vertices=[vertex for e in obj.definition.native.EnumEntities() if isinstance(e,core.CEdge) for vertex in (e.GetStartVertex(), e.GetEndVertex())]
+        vertices=[vertex for e in obj.definition.native.EnumEntities() if isinstance(e,core.Edge) for vertex in (e.GetStartVertex(), e.GetEndVertex())]
         heights=[e.Pos().Dot(direction) for e in vertices]
         assert abs((max(heights)-min(heights))*world_length(v,direction)-10)<1e-5, heights
         print('NATIVE_PUSH_MOUSE_PREVIEW_AND_WORLD_10CM_OK',flush=True)
@@ -50,7 +50,7 @@ def run():
     finally:
         h.cancel_tool(); h.release_model(); h.hide(); app.quit()
 QtCore.QTimer.singleShot(1800,run)
-app.exec_()
+app.exec()
 for error in errors: print(error)
 sys.exit(bool(errors))
 

@@ -3,10 +3,10 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules
 
 root = Path(SPECPATH).parent
-native = root / 'engine/native/cp38'
-binaries = [(str(native/name), 'engine/native/cp38') for name in
-            ('editor2.cp38-win_amd64.pyd', 'deepdraw_render.pyd', 'deepdraw_fileio.dll')]
-binaries += [(str(root/'importers/openskp/_openskp.cp38-win_amd64.pyd'), 'importers/openskp')]
+native = root / 'engine/native/cp312'
+binaries = [(str(native/name), 'engine/native/cp312') for name in
+            ('editor2.cp312-win_amd64.pyd', 'deepdraw_render.pyd', 'deepdraw_native_fileio.pyd', 'deepdraw_fileio.dll')]
+binaries += [(str(root/'importers/openskp/_openskp.cp312-win_amd64.pyd'), 'importers/openskp')]
 # Model libraries, textures and user plugins stay external beside the executable.
 # UI icons are already compiled into app.ui.resources_rc.
 datas = [(str(path), 'importers/openskp/licenses')

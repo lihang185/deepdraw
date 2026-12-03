@@ -16,7 +16,7 @@
 
 ### 原生图元计数优先
 
-CComponent 的 GetNumEdges、GetNumFaces、HasGuideLine、GetNumChildren 是当前组件
+Component 的 GetNumEdges、GetNumFaces、HasGuideLine、GetNumChildren 是当前组件
 直属计数，由引擎 AddEntity/RemoveEntity 和 Undo/Redo 自动维护。Python 不重复统计，
 也不扫描验证计数。需要枚举指定类型图元时，优先以零计数直接跳过；非零时仍过滤
 隐藏对象和关闭的图层。直属计数为零不代表后代为空，不能因此跳过子组件递归。
@@ -29,7 +29,7 @@ Python 首次建立层级和合批映射；变换时仅提交变更实例及变�
 结构变化仍重建列表。辅助线按需读取原生世界矩阵，保留 show_guides 开关。
 C++ 负责视锥裁剪和可见待构建节点过滤；相机移动不重算模型矩阵或包围盒。
 
-已部署 Release|x64 的 engine/native/cp38/deepdraw_render.pyd，需重启客户端加载。
+已部署 Release|x64 的 engine/native/cp312/deepdraw_render.pyd，需重启客户端加载。
 规范源码位于 step3/engine/cpp/render，不依赖 AI/MCP 服务，未替换 editor2 引擎。
 step3 的 39,205 节点组件测试中，节点更新中位数由 124.89 ms 降至 3.89 ms；
 这是变换传播耗时，不是整体帧率。基础版 scripts/check_subtree_batches.py 已通过。

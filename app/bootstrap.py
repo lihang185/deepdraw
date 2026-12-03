@@ -11,7 +11,7 @@ def main():
         from importers.openskp.convert import main as convert
         convert()
         return 0
-    from PySide2 import QtWidgets
+    from PySide6 import QtWidgets
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
     _application = app
     app.setApplicationName('DeepDraw Base')
@@ -20,4 +20,4 @@ def main():
     startup = DATA / 'ren.dim'
     window=EditorMainWindow(startup_model=startup if startup.is_file() else None)
     window.show()
-    return app.exec_()
+    return app.exec()

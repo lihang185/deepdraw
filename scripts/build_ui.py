@@ -1,6 +1,6 @@
 """Generate every Designer form and the single Qt resource module.
 
-Use the engine's Python 3.8 environment. --check compares generated files without
+Use the engine's Python 3.12 environment. --check compares generated files without
 changing them. All controllers/forms live in app.ui, so imports are relative.
 """
 import argparse
@@ -15,10 +15,12 @@ UI = ROOT / 'app/ui'
 
 
 def tool(name):
-    local = Path(sys.executable).parent / 'Scripts' / (name + '.exe')
+    local = Path(sys.executable).with_name(name + '.exe')
+    if not local.exists():
+        local = Path(sys.executable).parent / 'Scripts' / (name + '.exe')
     executable = str(local) if local.exists() else shutil.which(name)
     if not executable:
-        raise SystemExit('Missing ' + name + '; use Python 3.8 with PySide2 installed')
+        raise SystemExit('Missing ' + name + '; use Python 3.12 with PySide6 installed')
     return executable
 
 
@@ -26,9 +28,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    jobs = [([tool('pyside2-uic'), '--from-imports', str(form)],
+    jobs = [([tool('pyside6-uic'), '--from-imports', str(form)],
              UI / ('Ui_' + form.stem + '.py')) for form in sorted(UI.glob('*.ui'))]
-    jobs.append(([tool('pyside2-rcc'), str(ROOT / 'assets/resources.qrc')], UI / 'resources_rc.py'))
+    jobs.append(([tool('pyside6-rcc'), str(ROOT / 'assets/resources.qrc')], UI / 'resources_rc.py'))
     errors = []
     with tempfile.TemporaryDirectory() as directory:
         for command, output in jobs:

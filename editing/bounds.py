@@ -24,16 +24,16 @@ class Bounds:
     def bounds(self, target):
         """Fast parent-space AABB, without topology/shape analysis of library meshes."""
         native = self.s.single(target)
-        inst = native if isinstance(native, core.CComponentInstance) else None
+        inst = native if isinstance(native, core.ComponentInstance) else None
         comp = inst.GetDefinition() if inst else native
-        if isinstance(comp, core.CComponent):
+        if isinstance(comp, core.Component):
             seen = set()
             def compute(container):
                 if container.GetID() in seen:
                     return
                 seen.add(container.GetID())
                 for child in container.EnumEntities():
-                    if isinstance(child, core.CComponentInstance) and not child.IsMarkedDeleted():
+                    if isinstance(child, core.ComponentInstance) and not child.IsMarkedDeleted():
                         compute(child.GetDefinition())
                 container.ComputeBoundingBox()
             compute(comp)
@@ -44,6 +44,6 @@ class Bounds:
             return None
         if inst:
             matrix = inst.GetTransform()
-            return bounds([xyz(matrix.Transform(core.CVector3D(x,y,z)))
+            return bounds([xyz(matrix.Transform(core.Vector3D(x,y,z)))
                            for x in (lo[0],hi[0]) for y in (lo[1],hi[1]) for z in (lo[2],hi[2])])
         return dict(min=lo, max=hi, size=[b-a for a,b in zip(lo,hi)])

@@ -37,7 +37,7 @@ def check(directory):
     result = np.array(Image.open(BytesIO(bake_texture(material))))
     assert np.max(np.abs(result.astype(int)-opaque.astype(int))) <= 1
     baselines = json.loads((ROOT/'native/openskp/tests/fixtures/tint-baselines.json').read_text(encoding='utf-8'))
-    model = core.CModel()
+    model = core.Model()
     try:
         model_files.load_sketchup_model(model,str(directory/'sofa.dim'))
         records = {m['name']:m for m in _openskp.read(str(ROOT/'data/a10-m01-shafa.skp'))['materials']}
@@ -70,10 +70,10 @@ def check(directory):
 
 if __name__ == '__main__':
     if len(sys.argv)>1:
-        from PySide2.QtWidgets import QApplication
+        from PySide6.QtWidgets import QApplication
         app=QApplication([])
         from engine import core
-        core.CModel.InitSystem()
+        core.Model.InitSystem()
         globals()[sys.argv[1]](Path(sys.argv[2]))
     else:
         with tempfile.TemporaryDirectory(prefix='openskp-tint-') as tmp:

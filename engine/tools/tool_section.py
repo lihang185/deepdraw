@@ -13,9 +13,9 @@ def section_frame(plane):
 def component_section_bounds(comp, plane):
     box = comp.GetBoundingBox()
     origin, s, t = section_frame(plane)
-    projected = [core.CVector3D(x,y,z)-origin for x in (box.min_x,box.max_x)
+    projected = [core.Vector3D(x,y,z)-origin for x in (box.min_x,box.max_x)
                  for y in (box.min_y,box.max_y) for z in (box.min_z,box.max_z)]
-    bounds = core.CBounds2D()
+    bounds = core.Bounds2D()
     bounds.min_x = min(p.Dot(s) for p in projected)
     bounds.max_x = max(p.Dot(s) for p in projected)
     bounds.min_y = min(p.Dot(t) for p in projected)
@@ -39,7 +39,7 @@ def pick_section_frame(view, pos):
     projection = local_projection(view)
     hits = []
     for entity in view.model.GetActiveComponent().EnumEntities():
-        if not isinstance(entity,core.CSectionPlane) or entity.IsMarkedDeleted() or entity.IsHide():
+        if not isinstance(entity,core.SectionPlane) or entity.IsMarkedDeleted() or entity.IsHide():
             continue
         points = [projection.map(QtGui.QVector3D(*p.ToTuple()))
                   for p in section_corners(entity.plane,entity.bounds)]
@@ -93,7 +93,7 @@ class SectionTool(core.IBaseTool):
         self.view = view
 
     def activate(self):
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         self.plane = None
         self.bounds = None
         self.view.setMouseTracking(True)
@@ -115,11 +115,11 @@ class SectionTool(core.IBaseTool):
         # Section normal is always opposite the picked face, independent of camera.
         normal = plane.GetNormal().Normalized()*-1
         point = point + normal*.1
-        self.plane = core.CPlane(normal,point)
+        self.plane = core.Plane(normal,point)
         origin,s,t = section_frame(self.plane)
         delta = point-origin
         radius = max(5.,self.view.camera_zoom*.08)
-        box = core.CBounds2D()
+        box = core.Bounds2D()
         box.min_x,box.max_x = delta.Dot(s)-radius,delta.Dot(s)+radius
         box.min_y,box.max_y = delta.Dot(t)-radius,delta.Dot(t)+radius
         self.bounds = box
@@ -137,12 +137,12 @@ class SectionTool(core.IBaseTool):
     def create_section(self):
         comp = self.view.model.GetActiveComponent()
         limit = getattr(self.view.pipeline, 'section_limit', 6)
-        if sum(isinstance(e,core.CSectionPlane) and not e.IsMarkedDeleted() and not e.IsHide()
+        if sum(isinstance(e,core.SectionPlane) and not e.IsMarkedDeleted() and not e.IsHide()
                and e.is_active for e in comp.EnumEntities()) >= limit:
             raise ValueError('已达到当前显卡支持的剖切面数量，请先清除剖切面')
         # Capture the component bounds before adding the new drawing element.
         bounds = component_section_bounds(comp,self.plane)
-        section = core.CEntityFactory(self.view.model).NewSectionPlane()
+        section = core.EntityFactory(self.view.model).NewSectionPlane()
         section.plane = self.plane
         section.bounds = bounds
         section.is_active = True

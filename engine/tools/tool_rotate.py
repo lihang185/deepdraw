@@ -13,7 +13,7 @@ def rotate_next_quadrant(view):
         raise RuntimeError('请先完成当前建模操作')
     parent=view.model.GetActiveComponent()
     selected=list(view.model.GetSelection())
-    if not selected or any(e.IsMarkedDeleted() or not isinstance(e,core.CComponentInstance)
+    if not selected or any(e.IsMarkedDeleted() or not isinstance(e,core.ComponentInstance)
                            or e.GetParentComponent()!=parent for e in selected):
         raise ValueError('请先选择当前编辑层的组或组件')
     changes=[]
@@ -22,10 +22,10 @@ def rotate_next_quadrant(view):
         boxes = [dd.inspect.bounds(dd.wrap(entity)) for entity in selected]
         if any(box is None for box in boxes):
             raise ValueError('无法计算所选对象的包围盒')
-        center = core.CVector3D(*[
+        center = core.Vector3D(*[
             (min(box['min'][i] for box in boxes) + max(box['max'][i] for box in boxes))/2
             for i in range(2)], 0)
-        shared_rotation = core.CMatrix()
+        shared_rotation = core.Matrix()
         shared_rotation.RotateZ(90)
         shared_rotation.SetRow(3, center-shared_rotation.Transform(center))
     for entity in selected:
@@ -33,17 +33,17 @@ def rotate_next_quadrant(view):
         if shared_rotation is not None:
             changes.append((entity, shared_rotation.Multiply(initial)))
             continue
-        origin=initial.Transform(core.CVector3D())
-        axis=initial.Transform(core.CVector3D(1,0,0))-origin
+        origin=initial.Transform(core.Vector3D())
+        axis=initial.Transform(core.Vector3D(1,0,0))-origin
         offset=0
         if math.hypot(axis.x,axis.y)<1e-9:
-            axis=initial.Transform(core.CVector3D(0,1,0))-origin
+            axis=initial.Transform(core.Vector3D(0,1,0))-origin
             offset=90
         if math.hypot(axis.x,axis.y)<1e-9:
             raise ValueError('对象在 XY 平面的朝向无法确定')
         heading=(math.degrees(math.atan2(axis.y,axis.x))-offset)%360
         target=((math.floor(heading/90+0.5+1e-10)+1)*90)%360
-        rotation=core.CMatrix();rotation.RotateZ((target-heading)%360)
+        rotation=core.Matrix();rotation.RotateZ((target-heading)%360)
         result=rotation.Multiply(initial)
         result.SetRow(3,origin)
         changes.append((entity,result))
@@ -73,7 +73,7 @@ class RotateTool(ProtractorTool, TransactionTool):
 
     def begin_rotate(self):
         selected = self.selected()
-        if any(not isinstance(e, core.CComponentInstance) for e in selected):
+        if any(not isinstance(e, core.ComponentInstance) for e in selected):
             raise ValueError('请先选择当前编辑层的组件或组')
         self.begin_transaction('旋转', transform_targets=selected)
         self.targets = [(e, e.GetTransform()) for e in selected]
@@ -87,10 +87,10 @@ class RotateTool(ProtractorTool, TransactionTool):
         n = self.plane.GetNormal().Normalized()
         x,y,z=n.x,n.y,n.z
         a=math.radians(angle);c=math.cos(a);s=math.sin(a);k=1-c
-        matrix=core.CMatrix()
-        matrix.SetRow(0,core.CVector3D(c+x*x*k,x*y*k-z*s,x*z*k+y*s))
-        matrix.SetRow(1,core.CVector3D(y*x*k+z*s,c+y*y*k,y*z*k-x*s))
-        matrix.SetRow(2,core.CVector3D(z*x*k-y*s,z*y*k+x*s,c+z*z*k))
+        matrix=core.Matrix()
+        matrix.SetRow(0,core.Vector3D(c+x*x*k,x*y*k-z*s,x*z*k+y*s))
+        matrix.SetRow(1,core.Vector3D(y*x*k+z*s,c+y*y*k,y*z*k-x*s))
+        matrix.SetRow(2,core.Vector3D(z*x*k-y*s,z*y*k+x*s,c+z*z*k))
         matrix.is_identity=False
         matrix.is_orthogonal=True
         matrix.SetRow(3,self.center-matrix.Transform(self.center))
@@ -103,7 +103,7 @@ class RotateTool(ProtractorTool, TransactionTool):
     def on_left_button_down(self,pos,mod):
         if self.state==0:
             selected=self.selected()
-            if any(not isinstance(e,core.CComponentInstance) for e in selected):
+            if any(not isinstance(e,core.ComponentInstance) for e in selected):
                 raise ValueError('请先选择当前编辑层的组件或组')
         previous=self.state
         ProtractorTool.on_left_button_down(self,pos,mod)

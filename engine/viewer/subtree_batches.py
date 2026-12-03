@@ -46,7 +46,7 @@ class SubtreeBatches:
             transparent = any(m is not None and m.use_opacity for m in groups)
         else:
             for entity in (comp.EnumEntities() if comp.GetNumFaces() else ()):
-                if isinstance(entity, core.CFace) and visible_entity(entity):
+                if isinstance(entity, core.Face) and visible_entity(entity):
                     material = entity.GetMaterial()
                     if material is not None and material.use_opacity:
                         transparent = True
@@ -84,7 +84,7 @@ class SubtreeBatches:
             b=inst.GetDefinition().GetBoundingBox()
             if b.min_x>b.max_x or b.min_y>b.max_y or b.min_z>b.max_z:continue
             matrix=inst.GetTransform()
-            points=[matrix.Transform(core.CVector3D(x,y,z))
+            points=[matrix.Transform(core.Vector3D(x,y,z))
                     for x in (b.min_x,b.max_x) for y in (b.min_y,b.max_y)
                     for z in (b.min_z,b.max_z)]
             boxes.append(tuple(v for axis in ('x','y','z')
@@ -161,7 +161,7 @@ class SubtreeBatches:
     def ensure(self, cache):
         if cache.dirty:
             cache.clear_geom()
-            for node in self.pipeline.RecursiveRnumInstance(None, cache.comp, core.CMatrix(), None):
+            for node in self.pipeline.RecursiveRnumInstance(None, cache.comp, core.Matrix(), None):
                 cache.add_node(node)
             # Transparent faces retain their original per-instance submissions.
             # Do not duplicate explicit transparent geometry in the opaque batch.

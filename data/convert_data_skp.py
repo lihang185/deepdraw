@@ -41,8 +41,8 @@ def main():
     parser.add_argument('--overwrite', action='store_true', help='Replace existing DAI files')
     parser.add_argument('--timeout', type=int, default=600, help='Seconds allowed per file')
     args = parser.parse_args()
-    if sys.version_info[:2] != (3, 8) or struct.calcsize('P') != 8:
-        parser.error('Use CPython 3.8 x64, matching the base engine')
+    if sys.version_info[:2] != (3, 12) or struct.calcsize('P') != 8:
+        parser.error('Use CPython 3.12 x64, matching the base engine')
     directory = args.directory.resolve()
     if not directory.is_dir() or args.timeout <= 0:
         parser.error('Input directory must exist and timeout must be positive')

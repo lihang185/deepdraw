@@ -13,7 +13,7 @@ output=Path(tempfile.mkdtemp(prefix='subtree-batches-',dir=str(root/'runtime')))
 errors=[]
 def run():
     try:
-        dd=host.editing;v=host.view;p=v.pipeline;V=core.CVector3D
+        dd=host.editing;v=host.view;p=v.pipeline;V=core.Vector3D
         v.batch_min_scene_nodes=0
         with dd.edit.operation('batch fixture'):
             leaf=dd.build.component('source')
@@ -21,17 +21,17 @@ def run():
             leaf.definition.native.CheckModel([e.native for e in edges],None)
             leaf.native.SetHide(True)
             assembly=dd.build.component('assembly')
-            factory=core.CEntityFactory(dd.model);children=[]
+            factory=core.EntityFactory(dd.model);children=[]
             for i in range(4):
                 inst=factory.NewComponentInstance();inst.SetDefinition(leaf.definition.native)
-                matrix=core.CMatrix();matrix.Translate(i*24,0,0);inst.SetTransform(matrix)
+                matrix=core.Matrix();matrix.Translate(i*24,0,0);inst.SetTransform(matrix)
                 assembly.definition.native.AddEntity(inst);children.append(inst)
-            mirror=core.CMatrix();mirror.Scale3(-1,1,1);mirror.Translate(95,0,0)
+            mirror=core.Matrix();mirror.Scale3(-1,1,1);mirror.Translate(95,0,0)
             children[3].SetTransform(mirror)
-            red=core.CMaterial.Load('red',V(.8,.15,.1),False,1,None);dd.model.addMaterial(red)
+            red=core.Material.Load('red',V(.8,.15,.1),False,1,None);dd.model.AddMaterial(red)
             children[1].SetMaterial(red)
             twin=factory.NewComponentInstance();twin.SetDefinition(assembly.definition.native)
-            matrix=core.CMatrix();matrix.Translate(0,55,0);twin.SetTransform(matrix);dd.model.GetTopComponent().AddEntity(twin)
+            matrix=core.Matrix();matrix.Translate(0,55,0);twin.SetTransform(matrix);dd.model.GetTopComponent().AddEntity(twin)
             dd.edit.touch(assembly.definition);dd.edit.touch(dd.scene.root)
         host.fit_view()
         def capture(enabled=True):
@@ -58,10 +58,10 @@ def run():
         dd.selection.set(assembly);capture();assert cache.model_cache.build_count==builds
         compare('selection');dd.selection.clear()
         with dd.edit.operation('move root'):
-            matrix=core.CMatrix();matrix.Translate(8,0,0);dd.edit.set_transform(assembly,matrix)
+            matrix=core.Matrix();matrix.Translate(8,0,0);dd.edit.set_transform(assembly,matrix)
         capture();assert cache.model_cache.build_count==builds
         compare('root movement')
-        face=next(e for e in leaf.definition.native.EnumEntities() if isinstance(e,core.CFace))
+        face=next(e for e in leaf.definition.native.EnumEntities() if isinstance(e,core.Face))
         v.model.OpenComponent(assembly.native);v.MarkViewDirty();compare('open with outer batch')
         v.model.CloseComponent();v.MarkViewDirty();compare('close with cached batch')
         red.use_opacity=True;compare('transparent material excludes subtree')
@@ -75,14 +75,14 @@ def run():
             face.SetHide(False);dd.edit.touch(leaf.definition)
         compare('restore baked geometry')
         with dd.edit.operation('mirror child'):
-            matrix=core.CMatrix();matrix.Scale3(-1,1,1);matrix.Translate(45,0,0)
+            matrix=core.Matrix();matrix.Scale3(-1,1,1);matrix.Translate(45,0,0)
             dd.edit.set_transform(dd.wrap(children[2]),matrix)
         compare('child movement splits batch')
         assert children[2] in p.subtree_batches.dynamic
         assert len(p._instance_scene.nodes)>2
         revision=p.resource_revision
         for distance in (2,5,0):
-            motion=core.CMatrix();motion.Translate(0,0,distance);children[2].m2=motion
+            motion=core.Matrix();motion.Translate(0,0,distance);children[2].m2=motion
             p.mark_instance_transform_dirty(children[2]);capture()
             assert p.resource_revision==revision, 'Dynamic branch rebuilt scene repeatedly'
         compare('animation after split')
@@ -93,7 +93,7 @@ def run():
         v.model.OpenComponent(assembly.native);v.MarkViewDirty();compare('open component')
         v.model.CloseComponent();v.MarkViewDirty();compare('close component')
         # A geometry edit must update both shared occurrences, not unrelated data.
-        face=next(e for e in leaf.definition.native.EnumEntities() if isinstance(e,core.CFace))
+        face=next(e for e in leaf.definition.native.EnumEntities() if isinstance(e,core.Face))
         with dd.edit.operation('hide face'):
             face.SetHide(True);dd.edit.touch(leaf.definition)
         compare('hidden face')
@@ -101,5 +101,5 @@ def run():
         print('SUBTREE_BATCH_PIXELS_SELECTION_TRANSFORM_NAVIGATION_HISTORY_SHADOW_OK',flush=True)
     except Exception:errors.append(traceback.format_exc());print(errors[-1],flush=True)
     finally:host.cancel_tool();host.release_model();host.hide();app.quit()
-QtCore.QTimer.singleShot(1800,run);app.exec_();sys.exit(bool(errors))
+QtCore.QTimer.singleShot(1800,run);app.exec();sys.exit(bool(errors))
 

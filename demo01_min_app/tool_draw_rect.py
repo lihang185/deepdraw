@@ -13,7 +13,7 @@ class DrawRectTool(core.IBaseTool):
         self.end_point = None
     
     def activate(self):
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         #启动鼠标追踪
         self.view.setMouseTracking(True)
         self.reset()
@@ -69,7 +69,7 @@ class DrawRectTool(core.IBaseTool):
             origin, direction, _ = self.view.ComputeCameraRay(px, py)
             if abs(self.on_face_plane.GetNormal().Dot(direction)) < 1e-9:
                 return self.end_point
-            ray = core.CStraightLine(origin, direction)
+            ray = core.StraightLine(origin, direction)
             point = ray.PointAt(self.on_face_plane.IntersectWithLine(ray))
         return point
 
@@ -81,8 +81,8 @@ class DrawRectTool(core.IBaseTool):
             
             picker = self.input.pick_helper
             normal = (picker.GetFacePlane().GetNormal() if picker.PickedFace() is not None
-                      else core.CVector3D(0, 0, 1))
-            self.on_face_plane = core.CPlane(normal, new_point)
+                      else core.Vector3D(0, 0, 1))
+            self.on_face_plane = core.Plane(normal, new_point)
             self.init_face_space(self.on_face_plane)
             
             self.state = 2
@@ -141,7 +141,7 @@ class DrawRectToolStep1(core.IBaseTool):
         self.end_point = None
     
     def activate(self):
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         #启动鼠标追踪
         self.view.setMouseTracking(True)
         self.reset()
@@ -194,7 +194,7 @@ class DrawRectToolStep1(core.IBaseTool):
         if self.state == 1:
             self.start_point = new_point
             
-            self.on_face_plane = core.CPlane(0, 0, 1, 0)
+            self.on_face_plane = core.Plane(0, 0, 1, 0)
             self.init_face_space(self.on_face_plane)
             
             self.state = 2

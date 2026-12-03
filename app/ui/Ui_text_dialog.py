@@ -3,15 +3,22 @@
 ################################################################################
 ## Form generated from reading UI file 'text_dialog.ui'
 ##
-## Created by: Qt User Interface Compiler version 5.15.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide2.QtCore import *
-from PySide2.QtGui import *
-from PySide2.QtWidgets import *
-
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QCheckBox, QDialog,
+    QDialogButtonBox, QDoubleSpinBox, QFontComboBox, QFormLayout,
+    QLabel, QPlainTextEdit, QSizePolicy, QVBoxLayout,
+    QWidget)
 
 class Ui_TextDialog(object):
     def setupUi(self, TextDialog):
@@ -30,17 +37,17 @@ class Ui_TextDialog(object):
         self.fontLabel = QLabel(TextDialog)
         self.fontLabel.setObjectName(u"fontLabel")
 
-        self.form.setWidget(0, QFormLayout.LabelRole, self.fontLabel)
+        self.form.setWidget(0, QFormLayout.ItemRole.LabelRole, self.fontLabel)
 
         self.fontInput = QFontComboBox(TextDialog)
         self.fontInput.setObjectName(u"fontInput")
 
-        self.form.setWidget(0, QFormLayout.FieldRole, self.fontInput)
+        self.form.setWidget(0, QFormLayout.ItemRole.FieldRole, self.fontInput)
 
         self.heightLabel = QLabel(TextDialog)
         self.heightLabel.setObjectName(u"heightLabel")
 
-        self.form.setWidget(1, QFormLayout.LabelRole, self.heightLabel)
+        self.form.setWidget(1, QFormLayout.ItemRole.LabelRole, self.heightLabel)
 
         self.heightInput = QDoubleSpinBox(TextDialog)
         self.heightInput.setObjectName(u"heightInput")
@@ -50,13 +57,13 @@ class Ui_TextDialog(object):
         self.heightInput.setSingleStep(5.000000000000000)
         self.heightInput.setValue(100.000000000000000)
 
-        self.form.setWidget(1, QFormLayout.FieldRole, self.heightInput)
+        self.form.setWidget(1, QFormLayout.ItemRole.FieldRole, self.heightInput)
 
         self.extrudeInput = QCheckBox(TextDialog)
         self.extrudeInput.setObjectName(u"extrudeInput")
         self.extrudeInput.setChecked(True)
 
-        self.form.setWidget(2, QFormLayout.LabelRole, self.extrudeInput)
+        self.form.setWidget(2, QFormLayout.ItemRole.LabelRole, self.extrudeInput)
 
         self.depthInput = QDoubleSpinBox(TextDialog)
         self.depthInput.setObjectName(u"depthInput")
@@ -65,12 +72,12 @@ class Ui_TextDialog(object):
         self.depthInput.setMaximum(10000.000000000000000)
         self.depthInput.setValue(20.000000000000000)
 
-        self.form.setWidget(2, QFormLayout.FieldRole, self.depthInput)
+        self.form.setWidget(2, QFormLayout.ItemRole.FieldRole, self.depthInput)
 
         self.errorControlLabel = QLabel(TextDialog)
         self.errorControlLabel.setObjectName(u"errorControlLabel")
 
-        self.form.setWidget(3, QFormLayout.LabelRole, self.errorControlLabel)
+        self.form.setWidget(3, QFormLayout.ItemRole.LabelRole, self.errorControlLabel)
 
         self.errorInput = QDoubleSpinBox(TextDialog)
         self.errorInput.setObjectName(u"errorInput")
@@ -80,7 +87,7 @@ class Ui_TextDialog(object):
         self.errorInput.setSingleStep(0.050000000000000)
         self.errorInput.setValue(0.300000000000000)
 
-        self.form.setWidget(3, QFormLayout.FieldRole, self.errorInput)
+        self.form.setWidget(3, QFormLayout.ItemRole.FieldRole, self.errorInput)
 
 
         self.layout.addLayout(self.form)

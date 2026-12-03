@@ -13,7 +13,7 @@ def op_delete_selected(model):
     face_ls = []
     other_ls = []
     for e in selection:
-        if type(e) is core.CFace:
+        if type(e) is core.Face:
             face_ls.append(e)
         else:
             other_ls.append(e)
@@ -25,7 +25,7 @@ def op_delete_selected(model):
     
     for e in other_ls:
         # check already delte
-        if e.HasDeleted():
+        if e.IsMarkedDeleted():
             print(f"{e} has delete, skip")
         else:
             comp = e.GetParentComponent()
@@ -49,7 +49,7 @@ def op_delete_all_guide_lines(model):
     
     guide_ls = []
     for e in comp.EnumEntities():
-        if type(e) is core.CGuideLine:
+        if type(e) is core.GuideLine:
             guide_ls.append(e)
     
     for e in guide_ls:

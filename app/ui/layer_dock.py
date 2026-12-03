@@ -42,7 +42,7 @@ class LayerDock(QtWidgets.QDockWidget,Ui_LayerDock):
         self.refresh_scenes()
         rows=[(None,'默认图层',False,(.7,.7,.7))]
         for layer in self.live():
-            color=layer.mtl.color if layer.mtl is not None else core.CVector3D(.7,.7,.7)
+            color=layer.mtl.color if layer.mtl is not None else core.Vector3D(.7,.7,.7)
             rows.append((layer.GetID(),layer.name,layer.is_hide,tuple(color.ToTuple())))
         key=(self.host.editing.token,rows)
         if key==self.snapshot:return
@@ -144,9 +144,9 @@ class LayerDock(QtWidgets.QDockWidget,Ui_LayerDock):
         def create():
             model=self.host.view.model;names={e.name for e in self.live()};i=1
             while '图层%d'%i in names:i+=1
-            factory=core.CEntityFactory(model)
-            layer=factory.NewLayer() if hasattr(factory,'NewLayer') else core.CLayer.Load('',False,None).AddToUndoManager()
-            layer.name='图层%d'%i;model.addLayer(layer)
+            factory=core.EntityFactory(model)
+            layer=factory.NewLayer() if hasattr(factory,'NewLayer') else core.Layer.Load('',False,None).AddToUndoManager()
+            layer.name='图层%d'%i;model.AddLayer(layer)
         self.change('新建图层',create)
 
     @QtCore.Slot()
@@ -165,7 +165,7 @@ class LayerDock(QtWidgets.QDockWidget,Ui_LayerDock):
             model=self.host.view.model
             return [(comp,e) for comp in [model.GetTopComponent()]+list(model.GetDefinitionList())
                     if not comp.IsMarkedDeleted() for e in comp.EnumEntities()
-                    if isinstance(e,core.CDrawingElement) and not e.IsMarkedDeleted()
+                    if isinstance(e,core.DrawingElement) and not e.IsMarkedDeleted()
                     and e.GetLayer()==target]
         occupied=bool(members(layer))
         if occupied:
@@ -201,7 +201,7 @@ class LayerDock(QtWidgets.QDockWidget,Ui_LayerDock):
         layer=self.resolve(item.data(QtCore.Qt.UserRole))
         model=self.host.view.model;selected=list(model.GetSelection())
         if (layer is None and item.data(QtCore.Qt.UserRole) is not None) or not selected:raise ValueError('请先选择场景对象和目标图层')
-        if any(not isinstance(e,core.CDrawingElement) or e.IsMarkedDeleted()
+        if any(not isinstance(e,core.DrawingElement) or e.IsMarkedDeleted()
                or e.GetParentComponent()!=model.GetActiveComponent() for e in selected):
             raise ValueError('只能分配当前编辑层的图形对象')
         def assign():
@@ -244,6 +244,6 @@ class LayerDock(QtWidgets.QDockWidget,Ui_LayerDock):
         layer=self.resolve(ident)
         if layer is None:raise ValueError('图层已不存在')
         def assign():
-            material=core.CMaterial.Load('图层颜色：'+layer.name,core.CVector3D(color.redF(),color.greenF(),color.blueF()),False,1.,None)
-            self.host.view.model.addMaterial(material);layer.mtl=material
+            material=core.Material.Load('图层颜色：'+layer.name,core.Vector3D(color.redF(),color.greenF(),color.blueF()),False,1.,None)
+            self.host.view.model.AddMaterial(material);layer.mtl=material
         self.change('图层颜色',assign)

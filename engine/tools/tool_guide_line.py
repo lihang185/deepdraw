@@ -19,9 +19,9 @@ class GuideLineTool(core.IBaseTool):
         self.snap_line = False
         self.start_point = None
         self.prev_point = None
-        self.end_point = core.CVector3D()
+        self.end_point = core.Vector3D()
         
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         
         self.view.setMouseTracking(True)
         
@@ -67,7 +67,7 @@ class GuideLineTool(core.IBaseTool):
         """Convert definition-local line direction through the picked instance path."""
         candidates=[]
         for hit in self.input.pick_helper.GetPicked():
-            path=[item for item in hit.inst_path if isinstance(item,core.CComponentInstance)]
+            path=[item for item in hit.inst_path if isinstance(item,core.ComponentInstance)]
             owner=path[-1].GetDefinition() if path else self.view.model.GetTopComponent()
             if owner!=entity.GetParentComponent():continue
             matrix=inverse_matrix(active_matrix(self.view))
@@ -105,11 +105,11 @@ class GuideLineTool(core.IBaseTool):
             elif snap_type == core.SnapType.axis:
                 axis_id = self.input.snap_to_id
                 if axis_id == 0:
-                    axis_dir = core.CVector3D(1, 0, 0)
+                    axis_dir = core.Vector3D(1, 0, 0)
                 elif axis_id == 1:
-                    axis_dir = core.CVector3D(0, 1, 0)
+                    axis_dir = core.Vector3D(0, 1, 0)
                 elif axis_id == 2:
-                    axis_dir = core.CVector3D(0, 0, 1)
+                    axis_dir = core.Vector3D(0, 0, 1)
 
                 self.line_origin = new_point
                 self.line_dir = local_vector(self.view,axis_dir).Normalized()
@@ -124,7 +124,7 @@ class GuideLineTool(core.IBaseTool):
                 # snap_to释放后，对其dir的引用就失效了
                 # 因该用line.dir.copy()
                 self.line_dir = self.picked_direction(self.input.snap_to,line.PointAt(0),
-                    core.CVector3D(line.dir.x,line.dir.y,line.dir.z),new_point)
+                    core.Vector3D(line.dir.x,line.dir.y,line.dir.z),new_point)
                 
                 self.snap_line = True
 
@@ -177,7 +177,7 @@ class GuideLineTool(core.IBaseTool):
 
     @operation('Guide line', local_geometry=True)
     def create_guide_line(self, orig, _dir):
-        fac = core.CEntityFactory(self.view.model)
+        fac = core.EntityFactory(self.view.model)
         guide = fac.NewGuideLine()
         guide.orig = orig
         guide.dir = _dir

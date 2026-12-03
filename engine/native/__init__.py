@@ -5,9 +5,9 @@ import sys
 import struct
 from pathlib import Path
 
-if sys.version_info[:2] != (3, 8) or struct.calcsize('P') != 8:
-    raise ImportError('DeepDraw engine requires CPython 3.8 x64')
-ABI = 'cp38'
+if sys.version_info[:2] != (3, 12) or struct.calcsize('P') != 8:
+    raise ImportError('DeepDraw engine requires CPython 3.12 x64')
+ABI = 'cp312'
 DIRECTORY = Path(__file__).parent / ABI
 if not DIRECTORY.is_dir():
     raise ImportError('DeepDraw binding missing for {}. Install matching editor2.pyd and DLLs in {}'.format(ABI, DIRECTORY))

@@ -64,7 +64,7 @@ class LabelCache:
         key = (getattr(owner, 'label_revision', 0), owner.transform_revision)
         if self.key != key:
             items = []
-            for node in pipeline.RecursiveRnumInstance(None, pipeline.model.GetTopComponent(), core.CMatrix(), None):
+            for node in pipeline.RecursiveRnumInstance(None, pipeline.model.GetTopComponent(), core.Matrix(), None):
                 description = node.comp.description
                 if 'linear_dimension' not in description and 'text_annotation' not in description:
                     continue
@@ -73,7 +73,7 @@ class LabelCache:
                     if not isinstance(data, dict) or (data.get('kind'), data.get('version')) not in (
                             ('linear_dimension', 2), ('text_annotation', 1)):
                         continue
-                    point = node.matrix.Transform(core.CVector3D(*data['label_position']))
+                    point = node.matrix.Transform(core.Vector3D(*data['label_position']))
                     annotation = data['kind'] == 'text_annotation'
                     value = data['text'] if annotation else data['distance_cm']
                     items.append((tuple(point.ToTuple()), annotation, value,
@@ -97,7 +97,7 @@ def labels(view):
     for coords, annotation, value, align in view.pipeline.label_cache.get(view.pipeline):
         try:
             text = value if annotation else format_length(value, getattr(view, 'display_unit', 'cm'))
-            yield projection, core.CVector3D(*coords), text, align
+            yield projection, core.Vector3D(*coords), text, align
         except (ValueError, TypeError, KeyError):
             continue
 

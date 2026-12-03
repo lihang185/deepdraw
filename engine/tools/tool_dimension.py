@@ -20,7 +20,7 @@ class DimensionTool(core.IBaseTool):
 
     def activate(self):
         self.state=0;self.a=self.b=self.hover=None;self.offset=0.;self.plane=None
-        self.input=core.CInputPointFinder(self.view.view_proxy)
+        self.input=core.InputSnapResolver(self.view.view_proxy)
         self.view.setMouseTracking(True)
         self.view.setStatusBar('尺寸标注：点起点、终点，再点标注线位置；Esc 取消')
 
@@ -30,24 +30,24 @@ class DimensionTool(core.IBaseTool):
         if (point-self.a).Length()<.001:raise ValueError('两个测量点不能重合')
         self.b=point;self.axis=(self.b-self.a).Normalized()
         # Extension lines stay horizontal in the active XY coordinate frame.
-        self.side=core.CVector3D(0,0,1).Cross(self.axis)
+        self.side=core.Vector3D(0,0,1).Cross(self.axis)
         if self.side.Length()<1e-5:
             forward=local_vector(self.view,self.view.GetCameraForward()).Normalized()
-            self.side=core.CVector3D(1,0,0) if abs(forward.y)>=abs(forward.x) else core.CVector3D(0,1,0)
+            self.side=core.Vector3D(1,0,0) if abs(forward.y)>=abs(forward.x) else core.Vector3D(0,1,0)
         self.side=self.side.Normalized()
-        self.plane=core.CPlane(self.axis.Cross(self.side),self.a)
+        self.plane=core.Plane(self.axis.Cross(self.side),self.a)
         self.state=2
 
     def on_mouse_move(self,pos,mod):
         if self.state==2 and abs(self.axis.z)>.99999:
             # Compare horizontal mouse displacement at the second endpoint's height.
-            horizontal=core.CPlane(core.CVector3D(0,0,1),self.b)
+            horizontal=core.Plane(core.Vector3D(0,0,1),self.b)
             ray=local_ray(self.view,pos.x(),pos.y())
             if abs(ray.dir.z)>1e-5:
                 point=ray.PointAt(horizontal.IntersectWithLine(ray))
                 delta=point-self.b
-                self.side=core.CVector3D(1,0,0) if abs(delta.x)>=abs(delta.y) else core.CVector3D(0,1,0)
-                self.plane=core.CPlane(self.axis.Cross(self.side),self.a)
+                self.side=core.Vector3D(1,0,0) if abs(delta.x)>=abs(delta.y) else core.Vector3D(0,1,0)
+                self.plane=core.Plane(self.axis.Cross(self.side),self.a)
         self.hover=infer(self.view,self.input,pos,self.a,plane=self.plane if self.state==2 else None)
         if self.state==2:self.offset=(self.hover-self.a).Dot(self.side)
         self.view.update()

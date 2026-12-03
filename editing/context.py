@@ -30,7 +30,7 @@ class EditingContext:
             raise RuntimeError('编辑对象所属的模型已关闭，请重新选择')
 
     def wrap(self, native):
-        return (Container if isinstance(native, core.CComponent) else Entity)(self, native)
+        return (Container if isinstance(native, core.Component) else Entity)(self, native)
 
     def unwrap(self, target):
         self.check()
@@ -82,8 +82,8 @@ class GeometryChecks:
 
     def resolve_topology(self, entities, component):
         self.check_thread()
-        manager = core.CMergeEventManager()
-        controller = core.CMergeController(component, list(entities), manager)
+        manager = core.MergeEventManager()
+        controller = core.MergeOperation(component, list(entities), manager)
         try:
             controller.Compute()
         finally:

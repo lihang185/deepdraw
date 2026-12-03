@@ -3,15 +3,23 @@
 ################################################################################
 ## Form generated from reading UI file 'layer_dock.ui'
 ##
-## Created by: Qt User Interface Compiler version 5.15.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide2.QtCore import *
-from PySide2.QtGui import *
-from PySide2.QtWidgets import *
-
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDockWidget, QGroupBox,
+    QHBoxLayout, QHeaderView, QListWidget, QListWidgetItem,
+    QPushButton, QSizePolicy, QSpacerItem, QSplitter,
+    QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout,
+    QWidget)
 
 class Ui_LayerDock(object):
     def setupUi(self, LayerDock):
@@ -44,7 +52,7 @@ class Ui_LayerDock(object):
 
         self.commands.addWidget(self.deleteButton)
 
-        self.spacer = QSpacerItem(20, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+        self.spacer = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.commands.addItem(self.spacer)
 
@@ -139,11 +147,11 @@ class Ui_LayerDock(object):
 #endif // QT_CONFIG(tooltip)
         self.assignButton.setText(QCoreApplication.translate("LayerDock", u"\u5206\u914d\u9009\u4e2d\u5bf9\u8c61", None))
         ___qtablewidgetitem = self.layers.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("LayerDock", u"\u540d\u79f0", None));
+        ___qtablewidgetitem.setText(QCoreApplication.translate("LayerDock", u"\u540d\u79f0", None))
         ___qtablewidgetitem1 = self.layers.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("LayerDock", u"\u53ef\u89c1", None));
+        ___qtablewidgetitem1.setText(QCoreApplication.translate("LayerDock", u"\u53ef\u89c1", None))
         ___qtablewidgetitem2 = self.layers.horizontalHeaderItem(2)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("LayerDock", u"\u989c\u8272", None));
+        ___qtablewidgetitem2.setText(QCoreApplication.translate("LayerDock", u"\u989c\u8272", None))
         self.sceneGroup.setTitle(QCoreApplication.translate("LayerDock", u"\u573a\u666f\u7ba1\u7406", None))
 #if QT_CONFIG(tooltip)
         self.addSceneButton.setToolTip(QCoreApplication.translate("LayerDock", u"\u4fdd\u5b58\u5f53\u524d\u89c6\u89d2\u3001\u53ef\u89c1\u56fe\u5c42\u53ca\u592a\u9633\u5149/\u9634\u5f71\u8bbe\u7f6e\u4e3a\u65b0\u573a\u666f", None))

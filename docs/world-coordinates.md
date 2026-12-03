@@ -1,6 +1,6 @@
 # 基础版世界坐标与工具长度约定
 
-相机、渲染、CPickHelper 和 CInputPointFinder 使用世界坐标。进入和退出组件不转换相机。
+相机、渲染、PickResolver 和 InputSnapResolver 使用世界坐标。进入和退出组件不转换相机。
 组件内部几何与工具工作点仍为局部坐标；engine/coordinates.py 提供统一的点、向量、平面、射线和预览转换。
 原生接口的 Inference origin、AddRefPoint、Position 均约定为世界坐标。
 
@@ -14,7 +14,7 @@
 新增模块随现有 Python 导入和打包规则收集，未重新打包 exe。
 原生 editor2.pyd 与导入库已更新到验证过的世界拾取版本；原文件备份在 runtime/native-before-world-coordinates。
 
-验证命令（C:/python/Python38/python.exe）：
+验证命令（C:/python/Python312/python.exe）：
 - scripts/check_world_coordinates.py：真实原生外部面捕获、嵌套旋转/缩放、相机不变、局部编辑、世界长度和局部锁轴、GL 非空截图。
 - scripts/check_rotation.py：90 度和多选共用中心旋转。
 - scripts/check_fit_camera.py：27 组透视适配。

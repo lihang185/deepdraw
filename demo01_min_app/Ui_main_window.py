@@ -3,17 +3,23 @@
 ################################################################################
 ## Form generated from reading UI file 'main_window.ui'
 ##
-## Created by: Qt User Interface Compiler version 5.15.2
+## Created by: Qt User Interface Compiler version 6.6.3
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide2.QtCore import *
-from PySide2.QtGui import *
-from PySide2.QtWidgets import *
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
+    QCursor, QFont, QFontDatabase, QGradient,
+    QIcon, QImage, QKeySequence, QLinearGradient,
+    QPainter, QPalette, QPixmap, QRadialGradient,
+    QTransform)
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMenu,
+    QMenuBar, QSizePolicy, QToolBar, QWidget)
 
 from view3d import View3D
-
 import res_rc
 
 class Ui_MainWindow(object):
@@ -21,6 +27,12 @@ class Ui_MainWindow(object):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.resize(940, 561)
+        self.actionDumpCamera = QAction(MainWindow)
+        self.actionDumpCamera.setObjectName(u"actionDumpCamera")
+        self.actionRestoreCamera = QAction(MainWindow)
+        self.actionRestoreCamera.setObjectName(u"actionRestoreCamera")
+        self.actionOpen = QAction(MainWindow)
+        self.actionOpen.setObjectName(u"actionOpen")
         self.actionTest = QAction(MainWindow)
         self.actionTest.setObjectName(u"actionTest")
         icon = QIcon()
@@ -82,6 +94,8 @@ class Ui_MainWindow(object):
         self.menu.setObjectName(u"menu")
         self.menu_2 = QMenu(self.menuBar)
         self.menu_2.setObjectName(u"menu_2")
+        self.menuDebug = QMenu(self.menuBar)
+        self.menuDebug.setObjectName(u"menuDebug")
         MainWindow.setMenuBar(self.menuBar)
         self.toolBar = QToolBar(MainWindow)
         self.toolBar.setObjectName(u"toolBar")
@@ -89,10 +103,14 @@ class Ui_MainWindow(object):
 
         self.menuBar.addAction(self.menu.menuAction())
         self.menuBar.addAction(self.menu_2.menuAction())
+        self.menuBar.addAction(self.menuDebug.menuAction())
+        self.menu.addAction(self.actionOpen)
         self.menu_2.addAction(self.actionDelete)
         self.menu_2.addAction(self.actionDeleteAllGuide)
         self.menu_2.addAction(self.actionUndo)
         self.menu_2.addAction(self.actionRedo)
+        self.menuDebug.addAction(self.actionDumpCamera)
+        self.menuDebug.addAction(self.actionRestoreCamera)
         self.toolBar.addAction(self.actionSelect)
         self.toolBar.addAction(self.actionDrawLine)
         self.toolBar.addAction(self.actionDrawRectangle)
@@ -108,6 +126,15 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"DeepDraw HMI v1.0 [\u514d\u8d39\u7248]", None))
+        self.actionDumpCamera.setText(QCoreApplication.translate("MainWindow", u"\u8f93\u51fa\u76f8\u673a\u548c\u9f20\u6807\u6570\u636e", None))
+#if QT_CONFIG(shortcut)
+        self.actionDumpCamera.setShortcut(QCoreApplication.translate("MainWindow", u"F5", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionRestoreCamera.setText(QCoreApplication.translate("MainWindow", u"\u6062\u590d\u89c6\u89d2\u5e76\u62fe\u53d6\u2026", None))
+        self.actionOpen.setText(QCoreApplication.translate("MainWindow", u"\u6253\u5f00\u2026", None))
+#if QT_CONFIG(shortcut)
+        self.actionOpen.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+O", None))
+#endif // QT_CONFIG(shortcut)
         self.actionTest.setText(QCoreApplication.translate("MainWindow", u"Test1", None))
 #if QT_CONFIG(tooltip)
         self.actionTest.setToolTip(QCoreApplication.translate("MainWindow", u"Test1", None))
@@ -175,6 +202,7 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(shortcut)
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u6587\u4ef6", None))
         self.menu_2.setTitle(QCoreApplication.translate("MainWindow", u"\u7f16\u8f91", None))
+        self.menuDebug.setTitle(QCoreApplication.translate("MainWindow", u"\u8c03\u8bd5", None))
         self.toolBar.setWindowTitle(QCoreApplication.translate("MainWindow", u"toolBar", None))
     # retranslateUi
 

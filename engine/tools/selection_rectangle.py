@@ -16,7 +16,7 @@ def select_rectangle(view, x0, y0, x1, y1, inside):
 
     def primitives(entity, transform):
         if not visible_entity(entity):return
-        if isinstance(entity,core.CComponentInstance):
+        if isinstance(entity,core.ComponentInstance):
             transform=transform.Multiply(entity.GetTransform().Multiply(entity.GetAnimationTransform()))
             for child in entity.GetDefinition().EnumEntities():
                 yield from primitives(child,transform)
@@ -24,15 +24,15 @@ def select_rectangle(view, x0, y0, x1, y1, inside):
         def clip_points(points):
             points=np.array([(*p.ToTuple(),1.) for p in points])
             return points.dot((matrix @ affine(transform)).T)
-        if isinstance(entity,core.CEdge):
+        if isinstance(entity,core.Edge):
             yield clip_points([entity.GetStartVertex().p,entity.GetEndVertex().p])
-        elif isinstance(entity,core.CFace):
+        elif isinstance(entity,core.Face):
             mesh=core.TriangleMesh();entity.ComputeMesh(mesh)
             for i in range(0,mesh.GetNumVertexIndices(),3):
                 yield clip_points([mesh.GetVertex(mesh.GetVertexIndex(i+j)) for j in range(3)])
-        elif isinstance(entity,core.CGuideLine):
+        elif isinstance(entity,core.GuideLine):
             yield clip_points([entity.orig-entity.dir*2000,entity.orig+entity.dir*2000])
-        elif isinstance(entity,core.CSectionPlane) and getattr(view,'show_section_planes',True):
+        elif isinstance(entity,core.SectionPlane) and getattr(view,'show_section_planes',True):
             from .tool_section import section_corners
             points=section_corners(entity.plane,entity.bounds)
             for a,b in zip(points,points[1:]+points[:1]):yield clip_points([a,b])

@@ -3,15 +3,23 @@
 ################################################################################
 ## Form generated from reading UI file 'material_library_dock.ui'
 ##
-## Created by: Qt User Interface Compiler version 5.15.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide2.QtCore import *
-from PySide2.QtGui import *
-from PySide2.QtWidgets import *
-
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDockWidget, QDoubleSpinBox,
+    QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QListView, QListWidget, QListWidgetItem,
+    QPushButton, QSizePolicy, QSlider, QToolButton,
+    QVBoxLayout, QWidget)
 
 class Ui_MaterialLibraryDock(object):
     def setupUi(self, assetLibrary):
@@ -19,7 +27,7 @@ class Ui_MaterialLibraryDock(object):
             assetLibrary.setObjectName(u"assetLibrary")
         assetLibrary.setMinimumSize(QSize(300, 0))
         assetLibrary.setMaximumSize(QSize(16777215, 16777215))
-        sizePolicy = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(assetLibrary.sizePolicy().hasHeightForWidth())
@@ -36,7 +44,7 @@ class Ui_MaterialLibraryDock(object):
         self.contentLayout.setContentsMargins(6, 9, 6, 9)
         self.material_parameters = QGroupBox(self.dockContents)
         self.material_parameters.setObjectName(u"material_parameters")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         sizePolicy1.setHorizontalStretch(0)
         sizePolicy1.setVerticalStretch(0)
         sizePolicy1.setHeightForWidth(self.material_parameters.sizePolicy().hasHeightForWidth())
@@ -49,23 +57,23 @@ class Ui_MaterialLibraryDock(object):
         self.material_texture_preview.setMaximumSize(QSize(16777215, 150))
         self.material_texture_preview.setAlignment(Qt.AlignCenter)
 
-        self.materialParametersLayout.setWidget(0, QFormLayout.SpanningRole, self.material_texture_preview)
+        self.materialParametersLayout.setWidget(0, QFormLayout.ItemRole.SpanningRole, self.material_texture_preview)
 
         self.color_label = QLabel(self.material_parameters)
         self.color_label.setObjectName(u"color_label")
 
-        self.materialParametersLayout.setWidget(2, QFormLayout.LabelRole, self.color_label)
+        self.materialParametersLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.color_label)
 
         self.material_color = QPushButton(self.material_parameters)
         self.material_color.setObjectName(u"material_color")
         self.material_color.setMinimumSize(QSize(0, 24))
 
-        self.materialParametersLayout.setWidget(2, QFormLayout.FieldRole, self.material_color)
+        self.materialParametersLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.material_color)
 
         self.texture_label = QLabel(self.material_parameters)
         self.texture_label.setObjectName(u"texture_label")
 
-        self.materialParametersLayout.setWidget(3, QFormLayout.LabelRole, self.texture_label)
+        self.materialParametersLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.texture_label)
 
         self.textureLayout = QHBoxLayout()
         self.textureLayout.setObjectName(u"textureLayout")
@@ -81,12 +89,12 @@ class Ui_MaterialLibraryDock(object):
         self.textureLayout.addWidget(self.material_texture_choose)
 
 
-        self.materialParametersLayout.setLayout(3, QFormLayout.FieldRole, self.textureLayout)
+        self.materialParametersLayout.setLayout(3, QFormLayout.ItemRole.FieldRole, self.textureLayout)
 
         self.size_u_label = QLabel(self.material_parameters)
         self.size_u_label.setObjectName(u"size_u_label")
 
-        self.materialParametersLayout.setWidget(4, QFormLayout.LabelRole, self.size_u_label)
+        self.materialParametersLayout.setWidget(4, QFormLayout.ItemRole.LabelRole, self.size_u_label)
 
         self.textureSizeLayout = QHBoxLayout()
         self.textureSizeLayout.setObjectName(u"textureSizeLayout")
@@ -121,12 +129,12 @@ class Ui_MaterialLibraryDock(object):
         self.textureSizeLayout.addWidget(self.texture_size_unit)
 
 
-        self.materialParametersLayout.setLayout(4, QFormLayout.FieldRole, self.textureSizeLayout)
+        self.materialParametersLayout.setLayout(4, QFormLayout.ItemRole.FieldRole, self.textureSizeLayout)
 
         self.opacity_label = QLabel(self.material_parameters)
         self.opacity_label.setObjectName(u"opacity_label")
 
-        self.materialParametersLayout.setWidget(5, QFormLayout.LabelRole, self.opacity_label)
+        self.materialParametersLayout.setWidget(5, QFormLayout.ItemRole.LabelRole, self.opacity_label)
 
         self.opacityLayout = QHBoxLayout()
         self.opacityLayout.setObjectName(u"opacityLayout")
@@ -148,12 +156,12 @@ class Ui_MaterialLibraryDock(object):
         self.opacityLayout.addWidget(self.material_opacity_value)
 
 
-        self.materialParametersLayout.setLayout(5, QFormLayout.FieldRole, self.opacityLayout)
+        self.materialParametersLayout.setLayout(5, QFormLayout.ItemRole.FieldRole, self.opacityLayout)
 
         self.line_color_label = QLabel(self.material_parameters)
         self.line_color_label.setObjectName(u"line_color_label")
 
-        self.materialParametersLayout.setWidget(6, QFormLayout.LabelRole, self.line_color_label)
+        self.materialParametersLayout.setWidget(6, QFormLayout.ItemRole.LabelRole, self.line_color_label)
 
         self.lineColorLayout = QHBoxLayout()
         self.lineColorLayout.setObjectName(u"lineColorLayout")
@@ -168,17 +176,17 @@ class Ui_MaterialLibraryDock(object):
         self.lineColorLayout.addWidget(self.material_line_color)
 
 
-        self.materialParametersLayout.setLayout(6, QFormLayout.FieldRole, self.lineColorLayout)
+        self.materialParametersLayout.setLayout(6, QFormLayout.ItemRole.FieldRole, self.lineColorLayout)
 
         self.material_name_label = QLabel(self.material_parameters)
         self.material_name_label.setObjectName(u"material_name_label")
 
-        self.materialParametersLayout.setWidget(1, QFormLayout.LabelRole, self.material_name_label)
+        self.materialParametersLayout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.material_name_label)
 
         self.material_name = QLineEdit(self.material_parameters)
         self.material_name.setObjectName(u"material_name")
 
-        self.materialParametersLayout.setWidget(1, QFormLayout.FieldRole, self.material_name)
+        self.materialParametersLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.material_name)
 
 
         self.contentLayout.addWidget(self.material_parameters)
@@ -191,7 +199,7 @@ class Ui_MaterialLibraryDock(object):
         self.folder_button.setObjectName(u"folder_button")
         self.folder_button.setMinimumSize(QSize(0, 0))
         self.folder_button.setMaximumSize(QSize(16777215, 16777215))
-        sizePolicy2 = QSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
         sizePolicy2.setHorizontalStretch(0)
         sizePolicy2.setVerticalStretch(0)
         sizePolicy2.setHeightForWidth(self.folder_button.sizePolicy().hasHeightForWidth())
@@ -236,7 +244,7 @@ class Ui_MaterialLibraryDock(object):
         self.items.setObjectName(u"items")
         self.items.setMinimumSize(QSize(0, 0))
         self.items.setMaximumSize(QSize(16777215, 16777215))
-        sizePolicy3 = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy3.setHorizontalStretch(0)
         sizePolicy3.setVerticalStretch(0)
         sizePolicy3.setHeightForWidth(self.items.sizePolicy().hasHeightForWidth())
@@ -263,7 +271,7 @@ class Ui_MaterialLibraryDock(object):
         self.message.setObjectName(u"message")
         self.message.setMinimumSize(QSize(0, 0))
         self.message.setMaximumSize(QSize(16777215, 16777215))
-        sizePolicy4 = QSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         sizePolicy4.setHorizontalStretch(0)
         sizePolicy4.setVerticalStretch(0)
         sizePolicy4.setHeightForWidth(self.message.sizePolicy().hasHeightForWidth())

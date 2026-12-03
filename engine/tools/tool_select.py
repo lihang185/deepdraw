@@ -14,7 +14,7 @@ class SelectTool(core.IBaseTool):
         self.activate()
     
     def activate(self):
-        self.pick_helper = core.CPickHelper(self.view.view_proxy)
+        self.pick_helper = core.PickResolver(self.view.view_proxy)
         self.start = None
         self.end = None
         self._double_click = None
@@ -84,7 +84,7 @@ class SelectTool(core.IBaseTool):
             if best is not None and best.e is not None:
                 # Promote a face hit to its instance in the active editing context.
                 for entity in list(best.inst_path)+[best.e]:
-                    if isinstance(entity,core.CDrawingElement) and entity.GetParentComponent()==comp:
+                    if isinstance(entity,core.DrawingElement) and entity.GetParentComponent()==comp:
                         selected=[entity]
                         break
             from .tool_section import pick_section_frame
@@ -93,12 +93,12 @@ class SelectTool(core.IBaseTool):
                 selected=[section]
         selected=[e for e in selected if not e.IsMarkedDeleted() and e.GetParentComponent()==comp]
         if not getattr(self.view,'show_section_planes',True):
-            selected=[e for e in selected if not isinstance(e,core.CSectionPlane)]
+            selected=[e for e in selected if not isinstance(e,core.SectionPlane)]
         # Treat a Curve as one selection unit, including when a box hits only
         # some of its segments. Never reach outside the active editing context.
         units={};surface_units={};curve_members=None
         for entity in selected:
-            if isinstance(entity,core.CFace):
+            if isinstance(entity,core.Face):
                 key=surface_units.get(entity.GetID())
                 if key is None:
                     members=self.soft_faces(entity,comp)
@@ -106,7 +106,7 @@ class SelectTool(core.IBaseTool):
                     units[key]=members
                     surface_units.update((ident,key) for ident in members)
                 continue
-            curve=entity.GetCurve() if isinstance(entity,core.CEdge) else None
+            curve=entity.GetCurve() if isinstance(entity,core.Edge) else None
             key=('curve',curve.GetID()) if curve is not None else ('entity',entity.GetID())
             if curve is not None:
                 if curve_members is None:
@@ -115,7 +115,7 @@ class SelectTool(core.IBaseTool):
                     curve_members={}
                     for edge in comp.EnumEntities():
                         if (edge is None or edge.IsMarkedDeleted()
-                                or not isinstance(edge,core.CEdge) or edge.GetParentComponent()!=comp):
+                                or not isinstance(edge,core.Edge) or edge.GetParentComponent()!=comp):
                             continue
                         owner=edge.GetCurve()
                         if owner is not None:
@@ -137,7 +137,7 @@ class SelectTool(core.IBaseTool):
         from .tool_section import component_section_bounds
         updates=[]
         for entity in selected:
-            if isinstance(entity,core.CSectionPlane):
+            if isinstance(entity,core.SectionPlane):
                 bounds=component_section_bounds(comp,entity.plane)
                 previous=entity.bounds
                 if any(abs(getattr(bounds,k)-getattr(previous,k))>1e-8
@@ -179,11 +179,11 @@ class SelectTool(core.IBaseTool):
             entity=pending.pop()
             if entity.GetID() in found or entity.IsMarkedDeleted() or entity.GetParentComponent()!=component:continue
             found[entity.GetID()]=entity
-            if isinstance(entity,core.CEdge):
+            if isinstance(entity,core.Edge):
                 for vertex in (entity.GetStartVertex(),entity.GetEndVertex()):
                     pending.extend(vertex.EnumEdges())
                 if include_faces:pending.extend(u.GetParentFace() for u in entity.EnumEdgeUse())
-            elif isinstance(entity,core.CFace):
+            elif isinstance(entity,core.Face):
                 pending.extend(u.GetEdge() for u in entity.EnumEdgeUse())
         selection=[e for e in found.values() if not e.IsHide()]
         self.view.model.SetSelection(selection)
@@ -209,7 +209,7 @@ class SelectTool(core.IBaseTool):
         if section is not None:
             if not section.is_active:
                 limit = getattr(self.view.pipeline,'section_limit',6)
-                count = sum(isinstance(e,core.CSectionPlane) and not e.IsMarkedDeleted()
+                count = sum(isinstance(e,core.SectionPlane) and not e.IsMarkedDeleted()
                             and not e.IsHide() and e.is_active for e in comp.EnumEntities())
                 if count >= limit:
                     self.view.setStatusBar('已达到当前显卡支持的剖切面数量，请先停用其他剖切面')
@@ -229,11 +229,11 @@ class SelectTool(core.IBaseTool):
         hit = picker.BestPick()
         if hit is not None and hit.e is not None:
             target = next((entity for entity in list(hit.inst_path) + [hit.e]
-                           if isinstance(entity, core.CDrawingElement)
+                           if isinstance(entity, core.DrawingElement)
                            and not entity.IsMarkedDeleted()
                            and entity.GetParentComponent() == comp), None)
-            if isinstance(target,(core.CEdge,core.CFace)):
-                if isinstance(target,core.CFace):
+            if isinstance(target,(core.Edge,core.Face)):
+                if isinstance(target,core.Face):
                     selected={target.GetID():target}
                     selected.update((u.GetEdge().GetID(),u.GetEdge()) for u in target.EnumEdgeUse())
                     model.SetSelection(list(selected.values()))
@@ -242,7 +242,7 @@ class SelectTool(core.IBaseTool):
                 self._double_click=(time.monotonic(),QtCore.QPoint(pos),target,comp,session.revision)
                 return
             self._double_click=None
-            if not isinstance(target, core.CComponentInstance):
+            if not isinstance(target, core.ComponentInstance):
                 return
             # Navigation changes the active editing context, not model geometry.
             model.OpenComponent(target)

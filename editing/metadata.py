@@ -28,7 +28,7 @@ class NamedSets:
             entities = named_members(comp, name)
             ids = [e.GetID() for e in entities]
             self.sets.setdefault(comp.GetID(), {})[name] = ids
-        collector = core.CEntityCollector(comp)
+        collector = core.EntityCollector(comp)
         result = []
         for ident in ids:
             entity = comp.GetEntityById(ident)

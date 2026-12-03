@@ -110,20 +110,20 @@ def outline(text, font, height, depth, error_percent=.1):
 
 def build_definition(session, plan):
     session.edit.require_operation()
-    factory=core.CEntityFactory(session.model)
+    factory=core.EntityFactory(session.model)
     comp=factory.NewComponentDefinition();comp.name='文字：'+plan['text'][:32]
-    session.model.addDefinition(comp)
+    session.model.AddDefinition(comp)
     depth=plan['depth']
     for region in plan['regions']:
         vertices=[];bottom=[];top=[]
         for ring in region:
             indices=[]
             for x,y in ring:
-                indices.append(len(vertices));vertices.append(factory.NewVertex(core.CVector3D(x,y,0)))
+                indices.append(len(vertices));vertices.append(factory.NewVertex(core.Vector3D(x,y,0)))
             bottom.append(indices)
         if depth:
             count=len(vertices)
-            vertices += [factory.NewVertex(v.Pos()+core.CVector3D(0,0,depth)) for v in vertices[:count]]
+            vertices += [factory.NewVertex(v.Pos()+core.Vector3D(0,0,depth)) for v in vertices[:count]]
             top=[[i+count for i in ring] for ring in bottom]
         edges={}
         def face(loops):

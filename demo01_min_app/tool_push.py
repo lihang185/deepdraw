@@ -1,5 +1,5 @@
 import core
-from push_pull_controller import PushPullController
+from push_pull_controller_orig import PushPullController
 
 class PushTool(core.IBaseTool):
     def __init__(self, view):
@@ -11,7 +11,7 @@ class PushTool(core.IBaseTool):
         self.push_dir = None
         self.push_orig = None
         self.push_dist = 0.0
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         self.is_begin = False
         self.view.setMouseTracking(True)
     
@@ -33,7 +33,7 @@ class PushTool(core.IBaseTool):
         
         if self.is_begin == False:
             
-            pick = core.CPickHelper(self.view.view_proxy)
+            pick = core.PickResolver(self.view.view_proxy)
             pick.SinglePick(pos.x(), pos.y(), 9, None, True)
             
             push_face = None
@@ -56,7 +56,7 @@ class PushTool(core.IBaseTool):
             model.SetSelection(select_ls)
             
             plane = push_face.GetPlane()
-            self.push_dir = core.CVector3D(plane.x, plane.y, plane.z)
+            self.push_dir = core.Vector3D(plane.x, plane.y, plane.z)
             
             pick_ray = pick.GetPickRay()
             
@@ -120,8 +120,8 @@ class PushTool(core.IBaseTool):
                 s1 = (point-self.push_orig).Dot(self.push_dir)
             else:
                 pick_ray = self.input.pick_helper.GetPickRay()
-                push_ray = core.CStraightLine(self.push_orig, self.push_dir)
-                ok, s1, s2 = core.CStraightLine.ComputeNearestPoint(push_ray, pick_ray)
+                push_ray = core.StraightLine(self.push_orig, self.push_dir)
+                ok, s1, s2 = core.StraightLine.ComputeNearestPoint(push_ray, pick_ray)
                 if not ok:
                     print("Compute push_dist Error")
                     return

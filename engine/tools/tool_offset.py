@@ -16,7 +16,7 @@ class OffsetTool(core.IBaseTool):
         self.start_point_edge = None
         self.offset_points = None
         
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         
         self.view.setMouseTracking(True)
 
@@ -51,14 +51,14 @@ class OffsetTool(core.IBaseTool):
         if not self.offset_points:
             return
             
-        fac = core.CEntityFactory(self.view.model)
+        fac = core.EntityFactory(self.view.model)
             
         
         comp = self.view.model.GetActiveComponent()
         # Merge may delete the selected source face. Clear its reference before
         # changing topology, then select the resulting offset face below.
         self.view.model.ClearSelection()
-        previous_faces = {e.GetID() for e in comp.EnumEntities() if isinstance(e, core.CFace)}
+        previous_faces = {e.GetID() for e in comp.EnumEntities() if isinstance(e, core.Face)}
         entity_ls = []
         
         vert_ls = []
@@ -87,8 +87,8 @@ class OffsetTool(core.IBaseTool):
 
         for curve, first_edge in curves.values():
             curve.UpdateEdgeLink(first_edge)
-        manager = core.CMergeEventManager()
-        merge = core.CMergeController(comp, entity_ls, manager)
+        manager = core.MergeEventManager()
+        merge = core.MergeOperation(comp, entity_ls, manager)
         try:
             merge.Compute()
         finally:
@@ -109,7 +109,7 @@ class OffsetTool(core.IBaseTool):
                     return True
             return False
 
-        faces = [e for e in comp.EnumEntities() if isinstance(e, core.CFace)
+        faces = [e for e in comp.EnumEntities() if isinstance(e, core.Face)
                  and not e.IsMarkedDeleted() and e.GetID() not in previous_faces
                  and all(on_boundary(use.GetStartVertex().Pos()) for use in e.GetOuterLoop().EnumEdgeUse())]
         if len(faces) != 1:
@@ -126,8 +126,8 @@ class OffsetTool(core.IBaseTool):
         gl.glEnd()
 
     def init_face_space(self, plane):
-        s = core.CVector3D()
-        t = core.CVector3D()
+        s = core.Vector3D()
+        t = core.Vector3D()
         plane.ComputeST(s, t)
         self.dir_s = s
         self.dir_t = t
@@ -166,9 +166,9 @@ class OffsetTool(core.IBaseTool):
             edge = eu.GetEdge()
             p1 = edge.GetStartVertex().Pos()
             p2 = edge.GetEndVertex().Pos()
-            line1 = core.CStraightLine.FromEdge(p1, p2 )
+            line1 = core.StraightLine.FromEdge(p1, p2 )
             orig, dir, llen = core.edge_to_ray(eu.GetEdge())
-            ok, s1, s2 = core.CStraightLine.ComputeNearestPoint(line1, pick_ray)
+            ok, s1, s2 = core.StraightLine.ComputeNearestPoint(line1, pick_ray)
             if ok:
                 if s1 < 0: s1 = 0
                 if s1 > llen: s1 = llen
@@ -196,7 +196,7 @@ class OffsetTool(core.IBaseTool):
         plane=transform_plane(active_matrix(self.view),plane)
         
         inner_dir = plane.GetNormal().Cross(line_dir)
-        clip_plane = core.CPlane(inner_dir, line_orig)
+        clip_plane = core.Plane(inner_dir, line_orig)
         dist = clip_plane.ProjPoint(to_world(self.view,self.point))
         self.offset_length = dist
     
@@ -214,7 +214,7 @@ class OffsetTool(core.IBaseTool):
         dir = diff.Normalized()
         offset_dir = plane.GetNormal().Cross(dir)
         orig = p1.MoveForward(offset_dir, offset)
-        return core.CStraightLine(orig, dir)
+        return core.StraightLine(orig, dir)
         
     def compute_offset(self, offset_length):
         plane = transform_plane(active_matrix(self.view),self.target_face.GetPlane())
@@ -227,7 +227,7 @@ class OffsetTool(core.IBaseTool):
             this_line = self.compute_offset_line(eu, offset_length, plane)
             next_line = self.compute_offset_line(eu.Next(), offset_length, plane)
             
-            ok, s1, s2 = core.CStraightLine.ComputeNearestPoint(this_line, next_line)
+            ok, s1, s2 = core.StraightLine.ComputeNearestPoint(this_line, next_line)
             if ok:
                 #assert math.fabs(s1-s2) < EPS
                 point = this_line.PointAt(s1)

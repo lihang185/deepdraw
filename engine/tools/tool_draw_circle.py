@@ -17,7 +17,7 @@ class DrawCircleTool(core.IBaseTool):
     def __init__(self,view):
         super().__init__(view.view_proxy);self.view=view;self.num_side=self.default_sides
     def activate(self):
-        self.input=core.CInputPointFinder(self.view.view_proxy)
+        self.input=core.InputSnapResolver(self.view.view_proxy)
         self.center=self.end_point=None;self.view.setMouseTracking(True)
     def deactivate(self):self.view.setMouseTracking(False)
     def point(self,pos):

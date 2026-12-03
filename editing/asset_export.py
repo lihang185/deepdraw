@@ -26,11 +26,11 @@ def export_instances_file(session, instances, path):
         for entity in comp.EnumEntities():
             if entity.IsMarkedDeleted():
                 continue
-            if isinstance(entity, (core.CFace, core.CComponentInstance)):
+            if isinstance(entity, (core.Face, core.ComponentInstance)):
                 mat = entity.GetMaterial()
                 if mat is not None:
                     materials[mat.GetID()] = mat
-            if isinstance(entity, core.CComponentInstance):
+            if isinstance(entity, core.ComponentInstance):
                 visit(entity.GetDefinition())
         visiting.remove(ident)
     visit(top_component)
@@ -40,13 +40,13 @@ def export_instances_file(session, instances, path):
     # The selected definition is the root, not an additional library definition.
     definitions.pop(top_component.GetID())
     def save_model(model):
-        return codec.load_CModel, ({'version': codec.MODEL_VERSION,
+        return codec.load_Model, ({'version': codec.MODEL_VERSION,
             'layers': codec.layer_records(session.model), 'materials': list(materials.values()), 'definitions': list(definitions.values()),
             'top_component': codec.component_definition_record(top_component)},)
     def serialize(stream):
         writer = pickle.Pickler(stream, protocol=4)
         writer.dispatch_table = dict(codec.DISPATCH)
-        writer.dispatch_table[core.CModel] = save_model
+        writer.dispatch_table[core.Model] = save_model
         writer.dump(session.model)
     fd, temp = tempfile.mkstemp(dir=str(path.parent), suffix='.tmp')
     try:

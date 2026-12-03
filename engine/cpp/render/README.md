@@ -70,12 +70,12 @@ the entity hierarchy, add:
 
 ```cpp
 #include "entity_capsule.h"
-m.def("borrow_entity", &deepdraw_bridge::borrow_entity<CEntity>,
+m.def("borrow_entity", &deepdraw_bridge::borrow_entity<Entity>,
       pybind11::arg("entity"));
 ```
 
-It must receive a real `CEntity*` from the existing pybind11 caster. Capsules are
-named `deepdraw.CEntity.borrowed.v1` and do not own entities. Face/edge types are
+It must receive a real `Entity*` from the existing pybind11 caster. Capsules are
+named `deepdraw.Entity.borrowed.v1` and do not own entities. Face/edge types are
 checked after unwrapping. No Python object addresses or pointer integers are used.
 No GIL release, event processing, or concurrent model mutation is allowed while
 `build` consumes borrowed entities. A capsule is not a lifetime guarantee: never
@@ -150,7 +150,7 @@ updated editor2 bridge and ABI-matched API DLL, then running the scene checks wi
 
 ## Integration verification (2026-10-05)
 
-The updated engine exports `CModel`, `borrow_entity`, `license.start` and the
+The updated engine exports `Model`, `borrow_entity`, `license.start` and the
 Public API. RelDbg x64 was relinked against its import library. Dependency
 inspection confirms the renderer imports editor2 directly.
 
@@ -167,7 +167,7 @@ only backend. All legacy render aliases and adapter fallback branches have been
 removed. The obsolete `engine/cpp/CModelCache.{h,cpp}` copies were removed; active
 cache implementations live under this render project. Native picking/inference
 remain geometry services. Python viewer/tools no longer call CSimpleDraw, engine
-init_opengl, or CInputPointFinder.Draw; editor overlays live in
+init_opengl, or InputSnapResolver.Draw; editor overlays live in
 `engine/viewer/overlays.py`. See `docs/render-architecture.md` for the staged
 component-cache, batching and shadow design.
 

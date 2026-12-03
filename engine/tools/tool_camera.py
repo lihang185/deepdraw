@@ -261,7 +261,7 @@ class PositionCameraTool(CameraTool):
     wants_hover = True
 
     def activate(self):
-        self.input = core.CInputPointFinder(self.view3d.view_proxy)
+        self.input = core.InputSnapResolver(self.view3d.view_proxy)
         self.hover = None
         self.view3d.setMouseTracking(True)
         self.view3d.setStatusBar('定位相机：捕获一点并单击，相机升高 170 cm 后进入观察工具')

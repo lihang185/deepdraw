@@ -17,7 +17,7 @@ class DrawLineTool(core.IBaseTool):
         self.first_point=self.prev_point=self.cur_point=None
         self.is_first_point=True
     def activate(self):
-        self.input=core.CInputPointFinder(self.view.view_proxy)
+        self.input=core.InputSnapResolver(self.view.view_proxy)
         self.view.setMouseTracking(True);self.reset()
     def deactivate(self):self.view.setMouseTracking(False)
     def draw(self,gl):

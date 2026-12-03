@@ -90,7 +90,7 @@ class ShadowPass:
         if key == self.key:
             return self.light_clip is not None
         if self.geometry_revision != owner.resource_revision or self.scene is None:
-            nodes = list(owner.RecursiveRnumInstance(None, owner.top_comp, core.CMatrix(), None))
+            nodes = list(owner.RecursiveRnumInstance(None, owner.top_comp, core.Matrix(), None))
             self.scene = render_backend.SceneDrawList(owner, nodes)
             self.geometry_revision = owner.resource_revision
         elif self.changed:

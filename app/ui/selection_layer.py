@@ -32,7 +32,7 @@ class SelectionLayer(QtWidgets.QWidget, Ui_SelectionLayer):
     def selection(self):
         model = self.host.view.model
         selected = list(model.GetSelection())
-        if any(not isinstance(e, core.CDrawingElement) or e.IsMarkedDeleted()
+        if any(not isinstance(e, core.DrawingElement) or e.IsMarkedDeleted()
                or e.GetParentComponent() != model.GetActiveComponent() for e in selected):
             return []
         return selected

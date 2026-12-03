@@ -11,9 +11,9 @@ class GuideLineTool(core.IBaseTool):
         self.snap_line = False
         self.start_point = None
         self.prev_point = None
-        self.end_point = core.CVector3D()
+        self.end_point = core.Vector3D()
         
-        self.input = core.CInputPointFinder(self.view.view_proxy)
+        self.input = core.InputSnapResolver(self.view.view_proxy)
         
         self.view.setMouseTracking(True)
         
@@ -81,11 +81,11 @@ class GuideLineTool(core.IBaseTool):
             elif snap_type == core.SnapType.axis:
                 axis_id = self.input.snap_to_id
                 if axis_id == 0:
-                    axis_dir = core.CVector3D(1, 0, 0)
+                    axis_dir = core.Vector3D(1, 0, 0)
                 elif axis_id == 1:
-                    axis_dir = core.CVector3D(0, 1, 0)
+                    axis_dir = core.Vector3D(0, 1, 0)
                 elif axis_id == 2:
-                    axis_dir = core.CVector3D(0, 0, 1)
+                    axis_dir = core.Vector3D(0, 0, 1)
 
                 self.line_origin = new_point
                 self.line_dir = axis_dir
@@ -152,7 +152,7 @@ class GuideLineTool(core.IBaseTool):
 
     def create_guide_line(self, orig, _dir):
         self.view.model.UndoManager().StartOperation("Tape")
-        fac = core.CEntityFactory(self.view.model)
+        fac = core.EntityFactory(self.view.model)
         guide = fac.NewGuideLine()
         guide.orig = orig
         guide.dir = _dir
